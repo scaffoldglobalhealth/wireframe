@@ -18,8 +18,8 @@ test_that("CSV flat adapter round-trips single and multi-table dictionaries", {
   p <- tempfile(fileext = ".csv")
   on.exit(unlink(p), add = TRUE)
 
-  write_dict(d, p)
-  d2 <- read_dict(p)
+  write_dict(d, p, format = "csv")
+  d2 <- read_dict(p, format = "csv")
   expect_true(is_wireframe_dict(d2))
   expect_silent(validate_dict(d2))
   expect_equal(d2$table, d$table)
@@ -54,21 +54,30 @@ test_that("two-sheet XLSX adapter round-trips and auto-detects format", {
   write_dict(d, p, format = "xlsx")
   expect_equal(sort(tolower(readxl::excel_sheets(p))), c("choices", "variables"))
 
-  d2 <- read_dict(p) # auto-detected as "xlsx"
+  d2 <- read_dict(p, format = "xlsx")
   expect_equal(dict_meta(d2)$source_format, "xlsx")
   expect_silent(validate_dict(d2))
   expect_equal(d2$name, d$name)
   expect_equal(d2$options[[2]]$option_code, c("alive", "dead"))
 })
 
-test_that("unimplemented formats give clear Phase 3 errors", {
-  p <- tempfile(fileext = ".yaml")
-  writeLines("columns: []", p)
+test_that("missing, invalid, or unsupported format errors clearly and .xls write is blocked", {
+  p <- tempfile(fileext = ".csv")
+  writeLines("name,type\nx,text", p)
   on.exit(unlink(p), add = TRUE)
 
-  expect_error(read_dict(p), "Phase 3")
+  expect_error(read_dict(p), "`format` must be a single non-empty string")
+  expect_error(read_dict(p, format = NULL), "`format` must be a single non-empty string")
+  expect_error(read_dict(p, format = NA_character_), "`format` must be a single non-empty string")
+  expect_error(read_dict(p, format = "unknown_fmt"), "Unsupported dictionary format")
   d <- new_wireframe_dict(tibble::tibble(name = "x", type = "text"))
-  expect_error(write_dict(d, p, format = "redcap"), "Phase 3")
+  expect_error(write_dict(d, p), "`format` must be a single non-empty string")
+  expect_error(write_dict(d, p, format = "unknown_fmt"), "Unsupported dictionary format")
+
+  # Explicit format cannot bypass legacy .xls guard
+  p_xls <- tempfile(fileext = ".xls")
+  expect_error(write_dict(d, p_xls, format = "redcap"), "legacy '.xls'")
+  expect_error(write_dict(d, p_xls, format = "dhis2"), "legacy '.xls'")
 })
 
 test_that("CSV preserves leading zeros, T/F, and NA codes; xlsx respects types and .xls errors on write", {
@@ -86,14 +95,14 @@ test_that("CSV preserves leading zeros, T/F, and NA codes; xlsx respects types a
   ))
   p <- tempfile(fileext = ".csv")
   on.exit(unlink(p), add = TRUE)
-  write_dict(d, p)
-  d2 <- read_dict(p)
+  write_dict(d, p, format = "csv")
+  d2 <- read_dict(p, format = "csv")
   expect_equal(d2$options[[1]]$option_code, c("01", "T", "NA"))
   expect_true(isTRUE(d2$required[1]))
 
   # Writing .xls errors cleanly
   p_xls <- tempfile(fileext = ".xls")
-  expect_error(write_dict(d, p_xls), "legacy '.xls'")
+  expect_error(write_dict(d, p_xls, format = "xlsx"), "legacy '.xls'")
 
   # read_dict_xlsx does not attach choice list to non-categorical variable sharing a name
   skip_if_not_installed("readxl")
@@ -104,7 +113,7 @@ test_that("CSV preserves leading zeros, T/F, and NA codes; xlsx respects types a
     variables = tibble::tibble(name = c("status", "note"), type = c("text", "text")),
     choices = tibble::tibble(choice_list = "status", option_code = "a", option_label = "A", option_order = 1L)
   ), p_x)
-  dx <- read_dict(p_x)
+  dx <- read_dict(p_x, format = "xlsx")
   expect_equal(nrow(dx$options[[which(dx$name == "status")]]), 0L)
 })
 
@@ -123,8 +132,8 @@ test_that("CSV round-trip preserves is_missing flags and handles UTF-8 BOM", {
   ))
   p <- tempfile(fileext = ".csv")
   on.exit(unlink(p), add = TRUE)
-  write_dict(d, p)
-  d2 <- read_dict(p)
+  write_dict(d, p, format = "csv")
+  d2 <- read_dict(p, format = "csv")
   expect_false("is_missing" %in% names(d2))
   expect_equal(d2$options[[1]]$is_missing, c(FALSE, TRUE))
 
@@ -133,6 +142,6 @@ test_that("CSV round-trip preserves is_missing flags and handles UTF-8 BOM", {
   p_bom <- tempfile(fileext = ".csv")
   on.exit(unlink(p_bom), add = TRUE)
   writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), raw_bytes), p_bom)
-  d_bom <- read_dict(p_bom)
+  d_bom <- read_dict(p_bom, format = "csv")
   expect_equal(d_bom$name, "status")
 })

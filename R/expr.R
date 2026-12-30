@@ -568,7 +568,7 @@ expr_from_odk <- function(xpath, var_name = NULL) {
     "count-selected\\s*\\(", "concat\\s*\\(", "today\\s*\\(",
     "now\\s*\\(", "if\\s*\\(", "jr:choice-name\\s*\\(", "distance\\s*\\("
   )
-  if (any(vapply(unsupported, grepl, logical(1), x = s, ignore.case = TRUE))) {
+  if (any(vapply(unsupported, grepl, logical(1), x = s, ignore.case = TRUE, perl = TRUE))) {
     return(list(expr = NA_character_, ok = FALSE))
   }
 
@@ -718,4 +718,168 @@ odk_format_bounds <- function(min_val, max_val, type, constraint = NA_character_
     parts <- c(parts, extra)
   }
   if (length(parts) == 0L) NA_character_ else paste(parts, collapse = " and ")
+}
+
+# ---- REDCap branching logic <-> mini-DSL translation -------------------------
+
+format_lit_redcap <- function(val) {
+  if (length(val) == 1L && is.na(val)) return("''")
+  if (is.logical(val)) return(if (val) "'1'" else "'0'")
+  if (is.numeric(val)) return(format(val, digits = 15L, scientific = FALSE, trim = TRUE))
+  s <- as.character(val)
+  if (!grepl("'", s, fixed = TRUE)) return(paste0("'", s, "'"))
+  if (!grepl("\"", s, fixed = TRUE)) return(paste0("\"", s, "\""))
+  # REDCap does not support backslash escapes inside quoted literals
+  stop(sprintf("Cannot represent string containing both single and double quotes in REDCap logic: %s", s), call. = FALSE)
+}
+
+ast_to_redcap <- function(node) {
+  switch(node$kind,
+    or = sprintf("(%s or %s)", ast_to_redcap(node$left), ast_to_redcap(node$right)),
+    and = sprintf("%s and %s", ast_to_redcap(node$left), ast_to_redcap(node$right)),
+    not = {
+      if (node$expr$kind == "contains") {
+        sprintf("[%s(%s)] = '0'", node$expr$var, as.character(node$expr$value))
+      } else if (node$expr$kind == "is_na") {
+        sprintf("[%s] <> ''", node$expr$var)
+      } else {
+        sprintf("!(%s)", ast_to_redcap(node$expr))
+      }
+    },
+    is_na = sprintf("[%s] = ''", node$var),
+    contains = sprintf("[%s(%s)] = '1'", node$var, as.character(node$value)),
+    `in` = {
+      parts <- vapply(node$values, function(v) {
+        sprintf("[%s] = %s", node$var, format_lit_redcap(v))
+      }, character(1))
+      if (length(parts) == 1L) parts else paste0("(", paste(parts, collapse = " or "), ")")
+    },
+    cmp = {
+      op <- if (node$op == "==") "=" else if (node$op == "!=") "<>" else node$op
+      sprintf("%s %s %s", ast_to_redcap(node$left), op, ast_to_redcap(node$right))
+    },
+    var = sprintf("[%s]", node$name),
+    lit = format_lit_redcap(node$value),
+    stop(sprintf("Unsupported expression node kind '%s' for REDCap.", node$kind), call. = FALSE)
+  )
+}
+
+expr_to_redcap <- function(text) {
+  if (is.null(text) || length(text) != 1L || is.na(text) || !nzchar(trimws(text))) {
+    return(NA_character_)
+  }
+  ast <- expr_parse(text)
+  out <- ast_to_redcap(ast)
+  if (ast$kind == "or" && startsWith(out, "(") && endsWith(out, ")")) {
+    out <- substr(out, 2L, nchar(out) - 1L)
+  }
+  out
+}
+
+expr_from_redcap <- function(logic) {
+  if (is.null(logic) || length(logic) != 1L || is.na(logic) || !nzchar(trimws(logic))) {
+    return(list(expr = NA_character_, ok = TRUE))
+  }
+  raw <- trimws(logic)
+  masked <- mask_quoted_strings(raw, allow_backslash_escape = FALSE)
+  s <- masked$text
+  lits <- masked$lits
+
+  # Reject unsupported REDCap functions and cross-event/instance syntax
+  unsupported <- c(
+    "\\bdatediff\\s*\\(", "\\bsum\\s*\\(", "\\bmean\\s*\\(",
+    "\\bif\\s*\\(", "\\bround\\s*\\(", "\\brounddown\\s*\\(", "\\broundup\\s*\\(",
+    "\\bmin\\s*\\(", "\\bmax\\s*\\(", "\\babs\\s*\\(", "\\bsqrt\\s*\\(",
+    "\\bstdev\\s*\\(", "\\bconcat_ws\\s*\\(", "\\btoday\\s*\\(", "\\bnow\\s*\\(",
+    "\\bcontains\\s*\\(", "\\bis_na\\s*\\(", "\\bisblank\\s*\\(",
+    "\\bstarts_with\\s*\\(", "\\bends_with\\s*\\(",
+    "\\[[^\\]]+\\]\\s*\\[[^\\]]+\\]"
+  )
+  if (any(vapply(unsupported, grepl, logical(1), x = s, ignore.case = TRUE, perl = TRUE))) {
+    return(list(expr = NA_character_, ok = FALSE))
+  }
+
+  lit_value <- function(tok) {
+    if (grepl("^__WF_STR_[0-9]+__$", tok)) {
+      idx <- suppressWarnings(as.integer(sub("^__WF_STR_([0-9]+)__$", "\\1", tok)))
+      if (!is.na(idx) && idx <= length(lits)) {
+        val <- lits[idx]
+        if (nchar(val) >= 2L) return(substr(val, 2L, nchar(val) - 1L))
+        return(val)
+      }
+    }
+    tok
+  }
+
+  # Rewrite checkbox references: [col(code)] <op> '1'/'0'/1/0 (with trailing boundary)
+  cb_pat <- "\\[([A-Za-z_][A-Za-z0-9_.]*)\\(([^\\)]+)\\)\\]\\s*(=|==|<>|!=)\\s*(__WF_STR_[0-9]+__|0|1)(?![A-Za-z0-9_.])"
+  cb_matches <- gregexpr(cb_pat, s, perl = TRUE)
+  if (cb_matches[[1L]][1L] != -1L) {
+    hits <- regmatches(s, cb_matches)[[1L]]
+    for (h in unique(hits)) {
+      g <- regmatches(h, regexec(paste0("^", cb_pat, "$"), h, perl = TRUE))[[1L]]
+      if (length(g) == 5L) {
+        col <- g[2L]
+        code <- trimws(g[3L])
+        op <- g[4L]
+        rhs <- trimws(lit_value(g[5L]))
+        dsl_call <- sprintf("contains(%s, %s)", col, format_lit_dsl(code))
+        if ((op %in% c("=", "==") && rhs == "1") || (op %in% c("<>", "!=") && rhs == "0")) {
+          repl <- dsl_call
+        } else if ((op %in% c("=", "==") && rhs == "0") || (op %in% c("<>", "!=") && rhs == "1")) {
+          repl <- paste0("not ", dsl_call)
+        } else {
+          return(list(expr = NA_character_, ok = FALSE))
+        }
+        s <- gsub(h, repl, s, fixed = TRUE)
+      }
+    }
+  }
+  # Any leftover checkbox notation is unsupported
+  if (grepl("\\[[A-Za-z_][A-Za-z0-9_.]*\\([^\\)]+\\)\\]", s)) {
+    return(list(expr = NA_character_, ok = FALSE))
+  }
+
+  # Rewrite [col] = '' / "" -> is_na(col); <> '' / != '' -> not is_na(col)
+  empty_pat <- "\\[([A-Za-z_][A-Za-z0-9_.]*)\\]\\s*(=|==|<>|!=)\\s*(__WF_STR_[0-9]+__)"
+  empty_matches <- gregexpr(empty_pat, s, perl = TRUE)
+  if (empty_matches[[1L]][1L] != -1L) {
+    hits <- regmatches(s, empty_matches)[[1L]]
+    for (h in unique(hits)) {
+      g <- regmatches(h, regexec(paste0("^", empty_pat, "$"), h, perl = TRUE))[[1L]]
+      if (length(g) == 4L && lit_value(g[4L]) == "") {
+        repl <- if (g[3L] %in% c("=", "==")) {
+          sprintf("is_na(%s)", g[2L])
+        } else {
+          sprintf("not is_na(%s)", g[2L])
+        }
+        s <- gsub(h, repl, s, fixed = TRUE)
+      }
+    }
+  }
+
+  # Rewrite [col] -> col
+  s <- gsub("\\[([A-Za-z_][A-Za-z0-9_.]*)\\]", "\\1", s)
+  # Operators: <> -> !=, standalone = -> ==
+  s <- gsub("<>", "!=", s, fixed = TRUE)
+  s <- gsub("(?<![<>=!])=(?!=)", "==", s, perl = TRUE)
+  s <- trimws(gsub("\\s+", " ", s))
+
+  lits_dsl <- vapply(lits, function(lit) {
+    if (nchar(lit) >= 2L) {
+      q <- substr(lit, 1L, 1L)
+      inner <- substr(lit, 2L, nchar(lit) - 1L)
+      inner <- gsub("\\", "\\\\", inner, fixed = TRUE)
+      paste0(q, inner, q)
+    } else {
+      lit
+    }
+  }, character(1), USE.NAMES = FALSE)
+  s <- unmask_quoted_strings(s, lits_dsl)
+
+  parsed <- tryCatch(expr_parse(s), error = function(e) e)
+  if (inherits(parsed, "error")) {
+    return(list(expr = NA_character_, ok = FALSE))
+  }
+  list(expr = s, ok = TRUE)
 }

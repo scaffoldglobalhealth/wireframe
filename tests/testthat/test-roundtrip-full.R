@@ -93,12 +93,12 @@ test_that("full always-on multi-sheet ODK round-trip mirrors complex outbreak an
   )
 
   # Auto-detection with sheet=
-  d_chol <- read_dict(wb_path, sheet = "Cholera")
+  d_chol <- read_dict(wb_path, format = "odk", sheet = "Cholera")
   expect_silent(validate_dict(d_chol))
   expect_equal(dict_meta(d_chol)$source_format, "odk")
   expect_equal(dict_meta(d_chol)$title, "Cholera Demo")
 
-  d_mort <- read_dict(wb_path, sheet = "Mortality")
+  d_mort <- read_dict(wb_path, format = "odk", sheet = "Mortality")
   expect_silent(validate_dict(d_mort))
   expect_equal(unique(d_mort$table), c("main", "r_mem", "r_visit"))
   expect_equal(dict_meta(d_mort)$odk_repeats$r_mem$ext$repeat_count, "${members}")
@@ -106,7 +106,7 @@ test_that("full always-on multi-sheet ODK round-trip mirrors complex outbreak an
 
   # Double ODK round-trip fixed point
   write_dict(d_mort, p_odk1, format = "odk")
-  d_m1 <- read_dict(p_odk1)
+  d_m1 <- read_dict(p_odk1, format = "odk")
   expect_silent(validate_dict(d_m1))
   expect_equal(d_m1$name, d_mort$name)
   expect_equal(d_m1$table, d_mort$table)
@@ -115,17 +115,17 @@ test_that("full always-on multi-sheet ODK round-trip mirrors complex outbreak an
   expect_equal(dict_meta(d_m1)$odk_repeats$r_mem$ext$repeat_count, "${members}")
 
   write_dict(d_m1, p_odk2, format = "odk")
-  d_m2 <- read_dict(p_odk2)
+  d_m2 <- read_dict(p_odk2, format = "odk")
   expect_equal(d_m2$relevant, d_m1$relevant)
 
   # CSV and two-sheet XLSX round-trips
-  write_dict(d_mort, p_csv)
-  d_csv <- read_dict(p_csv)
+  write_dict(d_mort, p_csv, format = "csv")
+  d_csv <- read_dict(p_csv, format = "csv")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d_mort$name)
 
   write_dict(d_mort, p_xlsx, format = "xlsx")
-  d_xlsx <- read_dict(p_xlsx)
+  d_xlsx <- read_dict(p_xlsx, format = "xlsx")
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d_mort$name)
 

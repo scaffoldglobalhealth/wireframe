@@ -36,7 +36,8 @@ logic.}
 \item{sanitise}{Apply \code{sanitise_dict()} before returning.}
 \item{min_count}{Minimum category count retained when sanitising with raw data.}
 \item{path}{Optional file path to write the dictionary via \code{write_dict()}.}
-\item{format}{Optional format override for \code{write_dict()}.}
+\item{format}{Dictionary format required when \code{path} is supplied for
+\code{write_dict()}.}
 \item{...}{Additional arguments passed to \code{write_dict()}.}
 \item{dict}{A \code{<wireframe_dict>} object.}
 \item{bound_pad}{Fraction by which numeric bounds are padded outward before

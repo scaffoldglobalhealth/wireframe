@@ -6,7 +6,7 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   path <- test_path("testdata", "MSF-outbreak-intersectional-dict.xlsx")
   expect_true(file.exists(path))
 
-  d <- read_dict(path, sheet = "Cholera")
+  d <- read_dict(path, format = "odk", sheet = "Cholera")
   expect_true(is_wireframe_dict(d))
   expect_silent(validate_dict(d))
   expect_equal(dict_meta(d)$source_format, "odk")
@@ -19,7 +19,7 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   on.exit(unlink(c(p_odk, p_csv, p_xlsx)), add = TRUE)
 
   write_dict(d, p_odk, format = "odk")
-  d_odk <- read_dict(p_odk)
+  d_odk <- read_dict(p_odk, format = "odk")
   expect_silent(validate_dict(d_odk))
   expect_equal(d_odk$name, d$name)
   expect_equal(d_odk$table, d$table)
@@ -28,14 +28,14 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   expect_equal(d_odk$label_french, d$label_french)
 
   # CSV and two-sheet XLSX round-trips
-  write_dict(d, p_csv)
-  d_csv <- read_dict(p_csv)
+  write_dict(d, p_csv, format = "csv")
+  d_csv <- read_dict(p_csv, format = "csv")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d$name)
   expect_equal(d_csv$type, d$type)
 
   write_dict(d, p_xlsx, format = "xlsx")
-  d_xlsx <- read_dict(p_xlsx)
+  d_xlsx <- read_dict(p_xlsx, format = "xlsx")
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d$name)
   expect_equal(d_xlsx$type, d$type)
@@ -73,7 +73,7 @@ test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary",
   path <- test_path("testdata", "MSF-survey-dict.xlsx")
   expect_true(file.exists(path))
 
-  d <- read_dict(path, sheet = "Mortality")
+  d <- read_dict(path, format = "odk", sheet = "Mortality")
   expect_true(is_wireframe_dict(d))
   expect_silent(validate_dict(d))
   expect_true(all(c("main", "r1", "r2") %in% unique(d$table)))
@@ -91,7 +91,7 @@ test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary",
 
   # Double ODK round-trip reaches an exact canonical fixed point
   write_dict(d, p_odk1, format = "odk")
-  d_odk1 <- read_dict(p_odk1)
+  d_odk1 <- read_dict(p_odk1, format = "odk")
   expect_silent(validate_dict(d_odk1))
   expect_equal(d_odk1$name, d$name)
   expect_equal(d_odk1$table, d$table)
@@ -100,17 +100,17 @@ test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary",
   expect_equal(d_odk1$label_french, d$label_french)
 
   write_dict(d_odk1, p_odk2, format = "odk")
-  d_odk2 <- read_dict(p_odk2)
+  d_odk2 <- read_dict(p_odk2, format = "odk")
   expect_equal(d_odk2$relevant, d_odk1$relevant)
 
   # CSV and two-sheet XLSX round-trips
-  write_dict(d, p_csv)
-  d_csv <- read_dict(p_csv)
+  write_dict(d, p_csv, format = "csv")
+  d_csv <- read_dict(p_csv, format = "csv")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d$name)
 
   write_dict(d, p_xlsx, format = "xlsx")
-  d_xlsx <- read_dict(p_xlsx)
+  d_xlsx <- read_dict(p_xlsx, format = "xlsx")
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d$name)
 

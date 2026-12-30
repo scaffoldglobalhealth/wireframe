@@ -34,6 +34,16 @@ WIREFRAME_CORE_COLS <- c(
   if (is.null(x)) y else x
 }
 
+coalesce_chr <- function(...) {
+  vals <- list(...)
+  for (v in vals) {
+    if (!is.null(v) && length(v) == 1L && !is.na(v) && nzchar(trimws(as.character(v)))) {
+      return(as.character(v))
+    }
+  }
+  NA_character_
+}
+
 require_pkg <- function(pkg, purpose = NULL) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
     msg <- if (is.null(purpose)) {
@@ -78,8 +88,8 @@ parse_logical_col <- function(x) {
   if (is.logical(x)) return(x)
   low <- tolower(trimws(as.character(x)))
   out <- rep(NA, length(low))
-  out[low %in% c("true", "yes", "true()", "1")] <- TRUE
-  out[low %in% c("false", "no", "false()", "0")] <- FALSE
+  out[low %in% c("true", "yes", "y", "true()", "1")] <- TRUE
+  out[low %in% c("false", "no", "n", "false()", "0")] <- FALSE
   out
 }
 

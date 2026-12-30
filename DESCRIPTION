@@ -8,8 +8,9 @@ Authors@R: c(
   )
 Description: Lightweight, format-neutral data dictionaries for epidemiology
     and global health workflows. Reads and writes multiple dictionary formats
-    (ODK XLSForm, flat CSV, and two-sheet Excel workbooks) into a canonical
-    tibble subclass that interoperates cleanly with 'dplyr', 'matchmaker', and
+    (ODK XLSForm, flat CSV, two-sheet Excel workbooks, 'data-dict.yaml',
+    REDCap, DHIS2, WHO Go.Data, and CDISC Define-XML) into a canonical tibble
+    subclass that interoperates cleanly with 'dplyr', 'matchmaker', and
     'labelled', infers privacy-sanitised dictionaries from existing data frames,
     and generates schema-driven synthetic datasets with topological skip-logic
     and constraint enforcement.
@@ -26,11 +27,14 @@ Imports:
     utils
 Suggests:
     haven,
+    jsonlite,
     labelled,
     matchmaker,
     readxl,
     testthat (>= 3.0.0),
-    writexl
+    writexl,
+    xml2,
+    yaml
 Config/testthat/edition: 3
 Encoding: UTF-8
 RoxygenNote: 7.3.2

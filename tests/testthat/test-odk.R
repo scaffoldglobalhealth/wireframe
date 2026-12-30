@@ -66,7 +66,7 @@ test_that("ODK XLSForm adapter preserves groups, repeats, multilingual labels, a
 
   writexl::write_xlsx(list(survey = survey, choices = choices, settings = settings), in_path)
 
-  d <- read_dict(in_path)
+  d <- read_dict(in_path, format = "odk")
   expect_true(is_wireframe_dict(d))
   expect_silent(validate_dict(d))
   expect_equal(dict_meta(d)$source_format, "odk")
@@ -101,7 +101,7 @@ test_that("ODK XLSForm adapter preserves groups, repeats, multilingual labels, a
 
   # Round-trip write -> re-read
   write_dict(d, out_path, format = "odk")
-  d2 <- read_dict(out_path)
+  d2 <- read_dict(out_path, format = "odk")
   expect_silent(validate_dict(d2))
   expect_equal(d2$name, d$name)
   expect_equal(d2$table, d$table)
@@ -134,7 +134,7 @@ test_that("ODK adapter handles nested repeats, or_other, conditional required, c
   on.exit(unlink(c(in_p, out_p)), add = TRUE)
   writexl::write_xlsx(list(survey = survey, choices = choices), in_p)
 
-  d <- read_dict(in_p, clean = TRUE)
+  d <- read_dict(in_p, format = "odk", clean = TRUE)
   expect_silent(validate_dict(d))
   expect_equal(d$table, c("main", "main", "main", "visits", "tests"))
   # clean=TRUE updated variable reference in relevant
@@ -148,7 +148,7 @@ test_that("ODK adapter handles nested repeats, or_other, conditional required, c
 
   # Nested repeat survives round-trip
   write_dict(d, out_p, format = "odk")
-  d2 <- read_dict(out_p)
+  d2 <- read_dict(out_p, format = "odk")
   expect_equal(d2$table, c("main", "main", "main", "visits", "tests"))
   expect_equal(dict_meta(d2)$odk_repeats$tests$parent_table, "visits")
 
@@ -187,7 +187,7 @@ test_that("ODK round-trips colliding choice lists, structural ext, choice extras
   p_cl <- tempfile(fileext = ".xlsx")
   on.exit(unlink(p_cl), add = TRUE)
   write_dict(d_clash, p_cl, format = "odk")
-  d_cl_back <- read_dict(p_cl)
+  d_cl_back <- read_dict(p_cl, format = "odk")
   expect_equal(d_cl_back$options[[1]]$option_code, c("a", "b"))
   expect_equal(d_cl_back$options[[2]]$option_code, c("x", "y"))
 
@@ -205,7 +205,7 @@ test_that("ODK round-trips colliding choice lists, structural ext, choice extras
   p_ex2 <- tempfile(fileext = ".xlsx")
   on.exit(unlink(c(p_ex, p_ex2)), add = TRUE)
   writexl::write_xlsx(list(survey = sv, choices = ch), p_ex)
-  dx <- read_dict(p_ex)
+  dx <- read_dict(p_ex, format = "odk")
   expect_equal(dx$options[[which(dx$name == "district")]]$region, c("r1", "r2"))
 
   # Canonical edit to relevant wins over stale ext$raw_relevant
@@ -222,6 +222,6 @@ test_that("ODK round-trips colliding choice lists, structural ext, choice extras
   p_so <- tempfile(fileext = ".xlsx")
   on.exit(unlink(p_so), add = TRUE)
   writexl::write_xlsx(list(survey = tibble::tibble(type = "text", name = "q1", label = "Q1")), p_so)
-  d_so <- read_dict(p_so)
+  d_so <- read_dict(p_so, format = "odk")
   expect_equal(dict_meta(d_so)$source_format, "odk")
 })

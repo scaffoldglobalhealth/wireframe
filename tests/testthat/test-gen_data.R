@@ -98,7 +98,7 @@ test_that("gen_data handles multi-table foreign keys and full ODK round-trip", {
 
   d_inf <- gen_dict(src_df, id_cols = "id")
   write_dict(d_inf, p, format = "odk")
-  d_back <- read_dict(p)
+  d_back <- read_dict(p, format = "odk")
   sim_rt <- gen_data(d_back, n = 50L, seed = 123L)
   expect_equal(nrow(sim_rt), 50L)
   expect_true(all(is.na(sim_rt$pregnant[sim_rt$sex != "female"])))

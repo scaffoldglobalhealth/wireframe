@@ -12,16 +12,25 @@ schema-driven synthetic datasets (`gen_data()`).
 
 ## Status
 
-Early development (Phases 0–2):
+Early development (Phases 0–3):
 
 - Canonical `<wireframe_dict>` `tibble` subclass with lossless `ext` container,
   `validate_dict()`, `as_flat()`, `as_split()`, and `dplyr` class preservation.
 - Language-neutral boolean mini-DSL for `relevant` skip logic and `constraint`
-  rules (with safe base-R recursive-descent parser/evaluator and ODK XPath
-  translation).
-- Format adapters: **ODK XLSForm** (`.xlsx`, preserving groups, repeats,
-  multilingual `label::<lang>`, and extra columns) and generic **CSV** /
-  two-sheet **XLSX**.
+  rules (with safe base-R recursive-descent parser/evaluator, ODK XPath, and
+  REDCap branching logic translation).
+- Format adapters (8 formats behind `read_dict()` / `write_dict()`):
+  - **ODK XLSForm** (`.xlsx`, preserving groups, repeats, multi-form `sheet =`,
+    multilingual `label::<lang>`, and extra columns)
+  - **CSV** (flat) and two-sheet **XLSX** (`variables` / `choices`)
+  - **`data-dict.yaml`** (`tidyverse/data-dict` v0.1.0, requires `{yaml}`)
+  - **REDCap** (18-column CSV/XLSX, branching logic translation, `Identifier?`
+    sanitisation)
+  - **DHIS2** (metadata JSON & `OptionCodes` XLSX, requires `{jsonlite}` /
+    `{readxl}` / `{writexl}`)
+  - **WHO Go.Data** (outbreak template JSON with nested `additionalQuestions`,
+    requires `{jsonlite}`)
+  - **CDISC Define-XML** (1.0/2.0/2.1 / ODM 1.3 XML, requires `{xml2}`)
 - Dictionary inference (`gen_dict()`) from single data frames or named lists of
   data frames (reading `haven`/`labelled` attributes directly) with privacy
   sanitisation (`sanitise_dict()`).
@@ -38,7 +47,7 @@ Language-agnostic specifications live under [`spec/`](spec/).
 library(wireframe)
 
 # Read an ODK XLSForm into canonical <wireframe_dict>
-dict <- read_dict("survey.xlsx")
+dict <- read_dict("survey.xlsx", format = "odk")
 validate_dict(dict)
 
 # Infer a sanitised dictionary from an existing data frame

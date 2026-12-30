@@ -257,6 +257,9 @@ gen_dict <- function(x,
   }
 
   if (!is.null(path)) {
+    if (is.null(format)) {
+      stop("`format` must be supplied when `path` is provided to `gen_dict()`.", call. = FALSE)
+    }
     write_dict(dict, path = path, format = format, ...)
     return(invisible(dict))
   }
@@ -394,6 +397,14 @@ sanitise_dict <- function(dict,
 
   # Token-bounded PII pattern applied to camelCase/punctuation-normalised names
   pii_pat <- "(^|_)(id|hhid|mrn|ssn|name|firstname|lastname|surname|dob|birth|birthdate|phone|tel|email|address|village|facility|clinic|hospital|postcode|zipcode|passport|gps|coord|lat|lon|latitude|longitude|note|comment|remarks|free_text)($|_)"
+  # Structural ext keys safe to retain on masked PII rows (never raw choices, annotations, or examples)
+  pii_safe_ext <- c(
+    "raw_name", "redcap_field_type", "redcap_validation", "redcap_form_name",
+    "redcap_section_header", "redcap_matrix_group", "datadict_type", "primary_key",
+    "dhis2_entity", "dhis2_value_type", "dhis2_uid", "dhis2_domain_type",
+    "dhis2_aggregation_type", "godata_template", "godata_answer_type",
+    "cdisc_item_oid", "cdisc_data_type", "cdisc_origin_type"
+  )
   audit_rows <- list()
   record <- function(tbl, var, action, detail) {
     audit_rows[[length(audit_rows) + 1L]] <<- tibble::tibble(
@@ -406,19 +417,35 @@ sanitise_dict <- function(dict,
   all_rare_checks_ran <- TRUE
   suppressed_codes <- list()
   pii_vars <- character()
+  pii_var_names <- character()
 
   for (i in seq_len(nrow(dict))) {
     tbl_nm <- dict$table[i]
     nm <- dict$name[i]
     tp <- dict$type[i]
 
+    ext_i <- dict$ext[[i]] %||% list()
+    ext_id <- ext_i$identifier
+    is_ext_id <- !is.null(ext_id) && length(ext_id) == 1L && !is.na(ext_id) &&
+      tolower(trimws(as.character(ext_id))) %in% c("y", "yes", "true", "1")
+    rc_val <- tolower(trimws(as.character(ext_i$redcap_validation %||% "")))
+    is_rc_pii_val <- !is.na(rc_val) && grepl("^(email|phone|zipcode|postalcode|ssn|mrn|vmrn|signature)", rc_val)
+    rc_ft <- tolower(trimws(as.character(ext_i$redcap_field_type %||% "")))
+    is_rc_notes <- !is.na(rc_ft) && rc_ft == "notes"
+    is_dhis2_conf <- isTRUE(ext_i$dhis2_confidential)
+
     is_pii <- (!is.null(id_cols) && nm %in% id_cols) ||
       isTRUE(dict$unique[i]) ||
+      is_ext_id ||
+      is_rc_pii_val ||
+      is_rc_notes ||
+      is_dhis2_conf ||
       tp == "geopoint" ||
       grepl(pii_pat, normalise_pii_name(nm), ignore.case = TRUE)
 
     if (is_pii) {
       pii_vars <- c(pii_vars, paste0(tbl_nm, "\x1f", nm))
+      pii_var_names <- unique(c(pii_var_names, nm))
       did_mask <- FALSE
       if (nrow(dict$options[[i]]) > 0L) {
         suppressed_codes[[paste0(tbl_nm, "\x1f", nm)]] <- dict$options[[i]]$option_code
@@ -433,6 +460,14 @@ sanitise_dict <- function(dict,
         dict$max[i] <- NA_character_
         did_mask <- TRUE
         record(tbl_nm, nm, "masked_pii_bounds", "Cleared numeric/date bounds for identifier/PII column")
+      }
+      # Strip non-structural ext entries (e.g. redcap_choices_raw, examples, annotations, raw_*)
+      drop_ext <- setdiff(names(ext_i), pii_safe_ext)
+      if (length(drop_ext) > 0L) {
+        dict$ext[[i]] <- ext_i[intersect(names(ext_i), pii_safe_ext)]
+        did_mask <- TRUE
+        record(tbl_nm, nm, "scrubbed_pii_ext",
+               sprintf("Removed %d non-structural ext field(s) for identifier/PII column", length(drop_ext)))
       }
       if (!did_mask) {
         record(tbl_nm, nm, "flagged_pii", "Identifier/free-text column (no raw values retained)")
@@ -490,6 +525,9 @@ sanitise_dict <- function(dict,
           }
           keep_opt$option_order <- seq_len(nrow(keep_opt))
           dict$options[[i]] <- keep_opt
+          # Remove raw choice strings / examples that would re-expose suppressed values
+          if (!is.null(dict$ext[[i]]$redcap_choices_raw)) dict$ext[[i]]$redcap_choices_raw <- NULL
+          if (!is.null(dict$ext[[i]]$examples)) dict$ext[[i]]$examples <- NULL
           # Non-disclosive audit detail (never log raw small cell counts)
           record(tbl_nm, nm, "suppressed_rare", detail_msg)
         }
@@ -530,33 +568,55 @@ sanitise_dict <- function(dict,
     }
   }
 
-  # Scrub any relevant/constraint expressions referencing suppressed rare codes or PII columns
+  # Scrub any relevant/constraint (and raw_*) expressions referencing suppressed rare codes or PII columns
   if (length(suppressed_codes) > 0L || length(pii_vars) > 0L) {
+    all_sup_codes <- unique(unlist(suppressed_codes, use.names = FALSE))
     for (i in seq_len(nrow(dict))) {
       tbl_nm <- dict$table[i]
       nm <- dict$name[i]
       for (ecol in c("relevant", "constraint")) {
         ex <- dict[[ecol]][i]
-        if (is.na(ex) || !nzchar(trimws(ex))) next
-        ast <- tryCatch(expr_parse(ex), error = function(e) NULL)
-        if (is.null(ast)) next
-        refs <- ast_vars(ast)
-        lits_in_ex <- ast_literals(ast)
-        hits_pii <- any(paste0(tbl_nm, "\x1f", refs) %in% pii_vars) && length(lits_in_ex) > 0L
-        hits_sup <- FALSE
-        for (rv in refs) {
-          sk <- paste0(tbl_nm, "\x1f", rv)
-          if (sk %in% names(suppressed_codes) && any(lits_in_ex %in% suppressed_codes[[sk]])) {
-            hits_sup <- TRUE
-            break
+        raw_key <- paste0("raw_", ecol)
+        scrubbed <- FALSE
+        if (!is.na(ex) && nzchar(trimws(ex))) {
+          ast <- tryCatch(expr_parse(ex), error = function(e) NULL)
+          if (!is.null(ast)) {
+            refs <- ast_vars(ast)
+            lits_in_ex <- ast_literals(ast)
+            hits_pii <- any(paste0(tbl_nm, "\x1f", refs) %in% pii_vars) && length(lits_in_ex) > 0L
+            hits_sup <- FALSE
+            for (rv in refs) {
+              sk <- paste0(tbl_nm, "\x1f", rv)
+              if (sk %in% names(suppressed_codes) && any(lits_in_ex %in% suppressed_codes[[sk]])) {
+                hits_sup <- TRUE
+                break
+              }
+            }
+            if (hits_pii || hits_sup) {
+              dict[[ecol]][i] <- NA_character_
+              if (!is.null(dict$ext[[i]][[raw_key]])) dict$ext[[i]][[raw_key]] <- NULL
+              scrubbed <- TRUE
+              record(tbl_nm, nm, "scrubbed_expr",
+                     sprintf("Cleared `%s` referencing suppressed or PII value(s)", ecol))
+            }
           }
         }
-        if (hits_pii || hits_sup) {
-          dict[[ecol]][i] <- NA_character_
-          raw_key <- paste0("raw_", ecol)
-          if (!is.null(dict$ext[[i]][[raw_key]])) dict$ext[[i]][[raw_key]] <- NULL
-          record(tbl_nm, nm, "scrubbed_expr",
-                 sprintf("Cleared `%s` referencing suppressed or PII value(s)", ecol))
+        # Independently scrub untranslated raw_relevant / raw_constraint stored only in ext
+        raw_ex <- dict$ext[[i]][[raw_key]]
+        if (!scrubbed && !is.null(raw_ex) && length(raw_ex) == 1L && !is.na(raw_ex) && nzchar(trimws(as.character(raw_ex)))) {
+          raw_s <- as.character(raw_ex)
+          tbl_pii <- sub("^.*\x1f", "", pii_vars[startsWith(pii_vars, paste0(tbl_nm, "\x1f"))])
+          hits_raw_pii <- length(tbl_pii) > 0L && any(vapply(tbl_pii, function(pv) {
+            grepl(paste0("(?<![A-Za-z0-9_])", pv, "(?![A-Za-z0-9_])"), raw_s, perl = TRUE)
+          }, logical(1)))
+          hits_raw_sup <- length(all_sup_codes) > 0L && any(vapply(all_sup_codes, function(sc) {
+            grepl(paste0("['\"(]", gsub("([][{}()+*^$.|\\\\?])", "\\\\\\1", sc), "['\")]"), raw_s)
+          }, logical(1)))
+          if (hits_raw_pii || hits_raw_sup) {
+            dict$ext[[i]][[raw_key]] <- NULL
+            record(tbl_nm, nm, "scrubbed_expr",
+                   sprintf("Cleared `ext$%s` referencing suppressed or PII value(s)", raw_key))
+          }
         }
       }
     }
