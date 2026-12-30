@@ -1,11 +1,10 @@
-test_that("full round-trip with epidict MSF Cholera (ODK intersectional) dictionary", {
-  skip_if_not_installed("epidict")
+test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictionary", {
   skip_if_not_installed("readxl")
   skip_if_not_installed("writexl")
   skip_if_not_installed("matchmaker")
 
-  path <- system.file("extdata", "MSF-outbreak-intersectional-dict.xlsx", package = "epidict")
-  expect_true(nzchar(path) && file.exists(path))
+  path <- test_path("testdata", "MSF-outbreak-intersectional-dict.xlsx")
+  expect_true(file.exists(path))
 
   d <- read_dict(path, sheet = "Cholera")
   expect_true(is_wireframe_dict(d))
@@ -66,14 +65,13 @@ test_that("full round-trip with epidict MSF Cholera (ODK intersectional) diction
   expect_equal(nrow(sim2), 20L)
 })
 
-test_that("full round-trip with epidict MSF Mortality (ODK survey) dictionary", {
-  skip_if_not_installed("epidict")
+test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary", {
   skip_if_not_installed("readxl")
   skip_if_not_installed("writexl")
   skip_if_not_installed("matchmaker")
 
-  path <- system.file("extdata", "MSF-survey-dict.xlsx", package = "epidict")
-  expect_true(nzchar(path) && file.exists(path))
+  path <- test_path("testdata", "MSF-survey-dict.xlsx")
+  expect_true(file.exists(path))
 
   d <- read_dict(path, sheet = "Mortality")
   expect_true(is_wireframe_dict(d))
