@@ -21,7 +21,7 @@ website:
     background: light
     logo: medium
     logo-alt: "Scaffold Global Health"
-    left:
+    right:
       - text: "Home"
         href: index.qmd
       - text: "Get Started"
@@ -34,7 +34,6 @@ website:
             href: spec/canonical-schema.qmd
           - text: "Expression Mini-DSL"
             href: spec/expr-dsl.qmd
-    right:
       - icon: github
         href: https://github.com/scaffoldglobalhealth/wireframe
         aria-label: GitHub

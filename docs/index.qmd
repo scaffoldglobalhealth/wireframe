@@ -11,11 +11,11 @@ page-layout: full
   <img src="_extensions/scaffold-brand/assets/banners/banner-white.png" alt="" aria-hidden="true" class="wf-hero-bg light-content">
   <img src="_extensions/scaffold-brand/assets/banners/banner-dark.png" alt="" aria-hidden="true" class="wf-hero-bg dark-content">
   <div class="wf-hero-inner">
-    <span class="wf-eyebrow">R Package · Scaffold Global Health</span>
+    <span class="wf-eyebrow">R Package · wireframe</span>
     <h1 class="wf-hero-logo-heading">
-      <span class="visually-hidden">wireframe</span>
-      <img src="_extensions/scaffold-brand/assets/hex/wireframe-light.png" alt="" class="wf-hero-logo light-content">
-      <img src="_extensions/scaffold-brand/assets/hex/wireframe-dark.png" alt="" class="wf-hero-logo dark-content">
+      <span class="visually-hidden">wireframe — Scaffold Global Health</span>
+      <img src="_extensions/scaffold-brand/assets/logos/logo-horizontal.png" alt="" class="wf-hero-brand-logo light-content">
+      <img src="_extensions/scaffold-brand/assets/logos/logo-horizontal-dark.png" alt="" class="wf-hero-brand-logo dark-content">
     </h1>
     <p class="wf-hero-lead">Multi-format data dictionaries &amp; synthetic data</p>
     <div class="wf-hero-actions">
@@ -29,9 +29,17 @@ page-layout: full
 
 ::: {.wf-content}
 
-::: {.wf-intro}
-`wireframe` reads and writes multiple dictionary formats behind a single two-verb facade (`read_dict()` / `write_dict()`), stores them in a canonical `tibble` subclass (`<wireframe_dict>`) that interoperates with `{dplyr}`, `{matchmaker}`, and `{labelled}`, infers privacy-sanitised dictionaries from existing data frames (`gen_dict()` / `sanitise_dict()`), and generates schema-driven synthetic datasets (`gen_data()`).
-:::
+```{=html}
+<div class="wf-intro-row">
+  <div class="wf-intro-text">
+    <p><code>wireframe</code> reads and writes multiple dictionary formats behind a single two-verb facade (<code>read_dict()</code> / <code>write_dict()</code>), stores them in a canonical <code>tibble</code> subclass (<code>&lt;wireframe_dict&gt;</code>) that interoperates with <code>{dplyr}</code>, <code>{matchmaker}</code>, and <code>{labelled}</code>, infers privacy-sanitised dictionaries from existing data frames (<code>gen_dict()</code> / <code>sanitise_dict()</code>), and generates schema-driven synthetic datasets (<code>gen_data()</code>).</p>
+  </div>
+  <div class="wf-intro-logo">
+    <img src="_extensions/scaffold-brand/assets/hex/wireframe-light.png" alt="wireframe package hex logo" class="wf-hex-logo light-content">
+    <img src="_extensions/scaffold-brand/assets/hex/wireframe-dark.png" alt="wireframe package hex logo" class="wf-hex-logo dark-content">
+  </div>
+</div>
+```
 
 ## Key Features
 
