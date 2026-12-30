@@ -25,6 +25,7 @@ Imports:
     tools,
     utils
 Suggests:
+    epidict,
     haven,
     labelled,
     matchmaker,

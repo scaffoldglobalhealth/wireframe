@@ -11,7 +11,10 @@ write_dict(dict, path, format = NULL, ...)
 \item{path}{File path to read from or write to.}
 \item{format}{Optional format override (\code{"odk"}, \code{"csv"}, or
 \code{"xlsx"}). Auto-detected when \code{NULL}.}
-\item{...}{Additional arguments passed to the format adapter.}
+\item{...}{Additional arguments passed to the format adapter (for example,
+\code{sheet} for multi-form ODK workbooks where options live on
+\code{<sheet>_options} and settings on \code{<sheet>_settings}, or
+\code{clean = TRUE} for \code{read_dict()}).}
 \item{dict}{A \code{<wireframe_dict>} object.}
 }
 \value{

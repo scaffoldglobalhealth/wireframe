@@ -48,7 +48,7 @@ apply_xpath_name_map <- function(x, name_map) {
   x
 }
 
-read_dict_odk <- function(path, clean = FALSE) {
+read_dict_odk <- function(path, sheet = NULL, clean = FALSE) {
   require_pkg("readxl", "to read ODK XLSForm dictionaries")
   sheets <- readxl::excel_sheets(path)
   sheet_idx <- function(nm) {
@@ -56,23 +56,30 @@ read_dict_odk <- function(path, clean = FALSE) {
     if (is.na(m)) NULL else sheets[m]
   }
 
-  survey_nm <- sheet_idx("survey")
+  if (is.null(sheet)) {
+    survey_nm <- sheet_idx("survey")
+    choices_nm <- sheet_idx("choices")
+    settings_nm <- sheet_idx("settings")
+  } else {
+    survey_nm <- sheet_idx(sheet)
+    choices_nm <- sheet_idx(paste0(sheet, "_options")) %||% sheet_idx("choices")
+    settings_nm <- sheet_idx(paste0(sheet, "_settings")) %||% sheet_idx("settings")
+  }
   if (is.null(survey_nm)) {
-    stop("ODK XLSForm must contain a 'survey' sheet.", call. = FALSE)
+    target <- if (is.null(sheet)) "survey" else sheet
+    stop(sprintf("ODK XLSForm must contain a '%s' sheet.", target), call. = FALSE)
   }
   survey <- tibble::as_tibble(readxl::read_excel(path, sheet = survey_nm, col_types = "text"))
   if (!"type" %in% names(survey)) {
-    stop("ODK XLSForm 'survey' sheet must contain a 'type' column.", call. = FALSE)
+    stop(sprintf("ODK XLSForm '%s' sheet must contain a 'type' column.", survey_nm), call. = FALSE)
   }
 
-  choices_nm <- sheet_idx("choices")
   choices <- if (!is.null(choices_nm)) {
     tibble::as_tibble(readxl::read_excel(path, sheet = choices_nm, col_types = "text"))
   } else {
     tibble::tibble(list_name = character(), name = character(), label = character())
   }
 
-  settings_nm <- sheet_idx("settings")
   settings <- if (!is.null(settings_nm)) {
     s_df <- readxl::read_excel(path, sheet = settings_nm, col_types = "text")
     if (nrow(s_df) > 0L) as.list(s_df[1L, , drop = FALSE]) else list()

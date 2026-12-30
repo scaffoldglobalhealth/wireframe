@@ -23,7 +23,12 @@ read_dict <- function(path, format = NULL, ...) {
   if (!file.exists(path)) {
     stop(sprintf("File not found: %s", path), call. = FALSE)
   }
-  fmt <- if (is.null(format)) detect_dict_format(path, for_write = FALSE) else tolower(format)
+  dots <- list(...)
+  fmt <- if (is.null(format)) {
+    detect_dict_format(path, for_write = FALSE, sheet = dots[["sheet"]])
+  } else {
+    tolower(format)
+  }
 
   switch(fmt,
     odk = read_dict_odk(path, ...),
@@ -60,7 +65,7 @@ write_dict <- function(dict, path, format = NULL, ...) {
   invisible(path)
 }
 
-detect_dict_format <- function(path, for_write = FALSE, dict = NULL) {
+detect_dict_format <- function(path, for_write = FALSE, dict = NULL, sheet = NULL) {
   ext <- tolower(tools::file_ext(path))
   if (ext == "csv") return("csv")
   if (ext %in% c("yaml", "yml")) return("datadict")
@@ -75,6 +80,11 @@ detect_dict_format <- function(path, for_write = FALSE, dict = NULL) {
     }
     require_pkg("readxl", "to inspect Excel dictionary sheets")
     sheets <- tolower(readxl::excel_sheets(path))
+    if (!is.null(sheet) &&
+        tolower(sheet) %in% sheets &&
+        paste0(tolower(sheet), "_options") %in% sheets) {
+      return("odk")
+    }
     if ("survey" %in% sheets) return("odk")
     if (all(c("variables", "choices") %in% sheets)) return("xlsx")
     return("xlsx")
