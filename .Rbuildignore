@@ -8,3 +8,4 @@
 ^\.git$
 ^Feedback$
 ^\.agents$
+^docs$

@@ -1,0 +1,78 @@
+# To update the Scaffold Global Health branding extension:
+#   cd docs && quarto add scaffoldglobalhealth/branding
+
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "articles/*.qmd"
+    - "reference/*.qmd"
+    - "spec/*.qmd"
+
+website:
+  title: "wireframe"
+  description: "Multi-Format Data Dictionaries and Schema-Driven Synthetic Data"
+  site-url: "https://scaffoldglobalhealth.github.io/wireframe"
+  repo-url: "https://github.com/scaffoldglobalhealth/wireframe"
+  repo-actions: [edit, issue]
+  favicon: _extensions/scaffold-brand/assets/logos/favicon.png
+  navbar:
+    logo: _extensions/scaffold-brand/assets/logos/brackets.png
+    logo-alt: "Scaffold Global Health"
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Get Started"
+        href: articles/getting-started.qmd
+      - text: "Reference"
+        href: reference/index.qmd
+      - text: "Specifications"
+        menu:
+          - text: "Canonical Schema"
+            href: spec/canonical-schema.qmd
+          - text: "Expression Mini-DSL"
+            href: spec/expr-dsl.qmd
+    right:
+      - icon: github
+        href: https://github.com/scaffoldglobalhealth/wireframe
+        aria-label: GitHub
+  page-footer:
+    left: "© Scaffold Global Health · MIT License"
+    right:
+      - text: "Scaffold Global Health"
+        href: https://scaffoldglobalhealth.org
+      - text: "GitHub"
+        href: https://github.com/scaffoldglobalhealth/wireframe
+
+format:
+  html:
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    respect-user-color-scheme: true
+
+pkgsite:
+  dir: ".."
+  reference:
+    dir: reference
+    index:
+      file: index.qmd
+      contents:
+        - section: "Read & write dictionaries"
+          contents:
+            - read_dict.qmd
+        - section: "Infer, sanitise & generate data"
+          contents:
+            - gen_dict.qmd
+            - gen_data.qmd
+        - section: "Construct, validate & inspect"
+          contents:
+            - new_wireframe_dict.qmd
+            - validate_dict.qmd
+            - is_wireframe_dict.qmd
+        - section: "Transform & label"
+          contents:
+            - as_flat.qmd
+            - apply_labels.qmd
+            - dplyr_reconstruct.wireframe_dict.qmd

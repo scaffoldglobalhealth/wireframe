@@ -1,0 +1,80 @@
+---
+title: "wireframe"
+subtitle: "Multi-Format Data Dictionaries and Schema-Driven Synthetic Data"
+toc: true
+---
+
+`wireframe` provides lightweight, format-neutral data dictionaries and
+schema-driven synthetic data generation for epidemiology and global health
+workflows.
+
+It reads and writes multiple dictionary formats behind a single two-verb facade
+(`read_dict()` / `write_dict()`), stores them in a canonical `tibble` subclass
+(`<wireframe_dict>`) that works seamlessly with `{dplyr}`, `{matchmaker}`, and
+`{labelled}`, infers privacy-sanitised dictionaries from existing data frames
+(`gen_dict()` / `sanitise_dict()`), and generates schema-driven synthetic
+datasets (`gen_data()`).
+
+## Key Features
+
+- **Canonical `<wireframe_dict>` class:** A `tibble` subclass with nested
+  `options`, lossless `ext` container, `validate_dict()`, `as_flat()`,
+  `as_split()`, and `dplyr` class preservation.
+- **Language-neutral expression mini-DSL:** Shared boolean syntax for
+  `relevant` skip logic and `constraint` rules with safe base-R parsing and
+  evaluation plus ODK XPath translation.
+- **Format adapters:** Read and write **ODK XLSForm** (`.xlsx`, preserving
+  groups, repeats, multilingual `label::<lang>`, and extra columns) as well as
+  generic **CSV** and two-sheet **XLSX** workbooks.
+- **Privacy-sanitised inference:** `gen_dict()` infers dictionaries from single
+  data frames or named lists of data frames (reading `haven`/`labelled`
+  attributes directly) with privacy sanitisation via `sanitise_dict()`.
+- **Multilingual labelling:** Apply variable and value labels compatible with
+  `{labelled}` / `{haven}` via `apply_labels()` and translate dataset values
+  with `{matchmaker}`.
+- **Synthetic data generation:** `gen_data()` generates single- and
+  multi-table synthetic datasets with topological skip-logic and constraint
+  enforcement.
+
+## Installation
+
+Install the development version from GitHub:
+
+```r
+# install.packages("pak")
+pak::pak("scaffoldglobalhealth/wireframe")
+
+# Or with remotes:
+# remotes::install_github("scaffoldglobalhealth/wireframe")
+```
+
+## Quick Start
+
+```r
+library(wireframe)
+
+# Read an ODK XLSForm into canonical <wireframe_dict>
+dict <- read_dict("survey.xlsx")
+validate_dict(dict)
+
+# Infer a sanitised dictionary from an existing data frame
+d <- gen_dict(my_linelist, sanitise = TRUE)
+write_dict(d, "linelist_odk.xlsx", format = "odk")
+
+# Generate synthetic data matching types, bounds, skip logic & constraints
+sim <- gen_data(d, n = 200, seed = 42)
+
+# Apply variable & value labels compatible with {labelled} / {haven}
+sim_lbl <- apply_labels(sim, dict, lang = "en")
+```
+
+## Documentation
+
+- [**Get Started**](articles/getting-started.qmd) — End-to-end walkthrough of
+  dictionary inference, validation, synthetic data generation, and reshaping.
+- [**Function Reference**](reference/index.qmd) — Complete API reference
+  generated from package documentation.
+- [**Canonical Schema Specification**](spec/canonical-schema.qmd) —
+  Language-agnostic schema shared across R, Python, and Julia.
+- [**Expression Mini-DSL Specification**](spec/expr-dsl.qmd) — Skip-logic and
+  constraint grammar and format translation mapping.

@@ -1,0 +1,116 @@
+---
+title: "Getting Started"
+execute:
+  warning: false
+  message: false
+---
+
+This walkthrough covers the core `wireframe` workflow using only the package's
+base dependencies: inferring a privacy-sanitised dictionary from an existing
+data frame, validating it, generating synthetic data, and reshaping the
+dictionary for downstream tools.
+
+```{r}
+library(wireframe)
+library(dplyr)
+library(tibble)
+```
+
+## 1. Start with an example linelist
+
+Suppose we have a small epidemiology linelist tibble:
+
+```{r}
+linelist <- tibble(
+  case_id = sprintf("CASE-%03d", 1:60),
+  age_years = c(4L, 12L, 28L, 35L, 51L, 67L, rep(c(7L, 19L, 32L, 45L, 58L, 73L), 9)),
+  sex = rep(c("female", "male", "female", "female", "male", "male"), 10),
+  onset_date = as.Date("2025-01-01") + seq(0, 59),
+  outcome = rep(c("recovered", "recovered", "recovered", "hospitalised", "recovered", "died"), 10)
+)
+
+glimpse(linelist)
+```
+
+## 2. Infer and validate a privacy-sanitised dictionary
+
+`gen_dict()` inspects column types, bounds, and categorical levels to produce a
+canonical `<wireframe_dict>` object. Setting `sanitise = TRUE` applies
+`sanitise_dict()` to mask identifier values, suppress rare categories, and
+coarsen numeric bounds.
+
+```{r}
+dict <- gen_dict(linelist, id_cols = "case_id", sanitise = TRUE)
+validate_dict(dict)
+
+dict |>
+  select(table, name, type, required, unique, min, max)
+```
+
+Dictionary-level metadata (including the privacy audit summary) lives in the
+`"meta"` attribute and is accessible via `dict_meta()`:
+
+```{r}
+meta <- dict_meta(dict)
+str(meta[c("source_format", "sanitised")])
+```
+
+## 3. Generate synthetic data
+
+`gen_data()` produces a schema-driven synthetic dataset matching the
+dictionary's types, bounds, uniqueness constraints, and skip logic:
+
+```{r}
+sim <- gen_data(dict, n = 50, seed = 42)
+glimpse(sim)
+```
+
+## 4. Reshape and preserve class with `dplyr`
+
+Use `as_flat()` to unnest the `options` list-column into a flat tibble (ready
+for `{matchmaker}` recoding or translation), or `as_split()` to separate
+`variables` and `choices`:
+
+```{r}
+as_flat(dict) |>
+  select(name, option_code, option_label, option_order)
+```
+
+```{r}
+split_dict <- as_split(dict)
+names(split_dict)
+```
+
+`dplyr` verbs preserve the `<wireframe_dict>` class whenever all core columns
+remain:
+
+```{r}
+cat_dict <- dict |>
+  filter(type == "select_one")
+
+is_wireframe_dict(cat_dict)
+```
+
+## 5. Format I/O and labelling (optional packages)
+
+When suggested packages such as `{readxl}`, `{writexl}`, `{matchmaker}`, or
+`{labelled}` are installed, you can read/write ODK XLSForms, translate values,
+and attach variable and value labels:
+
+```{r}
+#| eval: false
+# Read or write ODK XLSForm, CSV, or two-sheet Excel dictionaries
+odk_dict <- read_dict("survey.xlsx")
+write_dict(dict, "linelist_odk.xlsx", format = "odk")
+
+# Recode or translate dataset values using {matchmaker}
+flat <- as_flat(odk_dict)
+sim_fr <- matchmaker::match_df(
+  sim, flat,
+  from = "option_code", to = "option_label_fr",
+  by = "name", order = "option_order"
+)
+
+# Apply haven/labelled-compatible variable and value labels
+sim_lbl <- apply_labels(sim, odk_dict, lang = "en")
+```

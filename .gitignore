@@ -6,3 +6,7 @@
 inst/doc
 Meta/
 Feedback/
+docs/_site/
+docs/.quarto/
+docs/reference/
+docs/spec/_*.md
