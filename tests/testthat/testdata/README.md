@@ -8,5 +8,3 @@ fixtures for `wireframe`:
 
 Source: [`R4EPI/epidict`](https://github.com/R4EPI/epidict) (`inst/extdata/`,
 licensed GPL-3). No R code from `epidict` is copied into `wireframe`.
-Before a pure-MIT CRAN submission, confirm upstream licence compatibility or
-exclude `tests/testthat/testdata/` via `.Rbuildignore`.
