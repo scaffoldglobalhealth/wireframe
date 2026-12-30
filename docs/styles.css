@@ -181,14 +181,26 @@ body.quarto-dark .navbar #quarto-search svg {
  * Home Page Full-Width Layout & Hero Banner
  * ============================================================================ */
 
-body.quarto-document .page-layout-full #quarto-document-content,
-.page-columns .content {
-  padding-top: 0;
+/* Flush hero banner directly beneath the fixed navbar red underline */
+#quarto-content:has(.wf-hero) {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
 }
 
-/* Pull hero flush beneath fixed navbar underline on home page */
+#quarto-content:has(.wf-hero) > *,
+main#quarto-document-content:has(.wf-hero) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+#quarto-document-content:has(.wf-hero) #title-block-header {
+  display: none;
+  margin: 0;
+  padding: 0;
+}
+
 .wf-hero-wrap {
-  margin-top: -1rem;
+  margin-top: 0;
 }
 
 .wf-hero {
