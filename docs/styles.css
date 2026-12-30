@@ -1,0 +1,446 @@
+/* ============================================================================
+ * wireframe Documentation — Scaffold Global Health Minimalist / Swiss Theme
+ * Pairs with _extensions/scaffold-brand/brand.yml (light & dark tokens).
+ * ============================================================================ */
+
+:root {
+  --wf-bg: #ffffff;
+  --wf-surface: #f7f6f6;
+  --wf-canvas: #e8e7e7;
+  --wf-border: #e2dfdd;
+  --wf-divider: #d6d3d1;
+  --wf-fg: #111111;
+  --wf-fg-secondary: #2e2c2c;
+  --wf-fg-muted: #5e5a5a;
+  --wf-accent: #c8102e;
+  --wf-accent-hover: #a40d26;
+  --wf-accent-fg: #ffffff;
+  --wf-hero-scrim-center: rgba(232, 231, 231, 0.86);
+  --wf-hero-scrim-edge: rgba(232, 231, 231, 0.14);
+}
+
+body.quarto-dark {
+  --wf-bg: #111111;
+  --wf-surface: #1c1b1b;
+  --wf-canvas: #111111;
+  --wf-border: #2e2c2c;
+  --wf-divider: #3b3838;
+  --wf-fg: #f5f4f4;
+  --wf-fg-secondary: #d6d3d1;
+  --wf-fg-muted: #b0acaa;
+  --wf-accent: #f25c71;
+  --wf-accent-hover: #ff7a8c;
+  --wf-accent-fg: #111111;
+  --wf-hero-scrim-center: rgba(17, 17, 17, 0.86);
+  --wf-hero-scrim-edge: rgba(17, 17, 17, 0.18);
+}
+
+/* Keep anchor targets and keyboard focus clear of the fixed navbar */
+html {
+  scroll-padding-top: 84px;
+}
+
+/* Visible, high-contrast keyboard focus rings */
+:is(.navbar a, .navbar button, .wf-btn, .wf-doc-card):focus-visible {
+  outline: 2px solid var(--wf-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ============================================================================
+ * Navbar — White (light) / Charcoal (dark) with crimson underline
+ * ============================================================================ */
+
+body.quarto-light .navbar,
+.navbar {
+  background-color: #ffffff !important;
+  border-bottom: 3px solid #c8102e;
+  box-shadow: 0 1px 0 rgba(17, 17, 17, 0.04);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+body.quarto-dark .navbar {
+  background-color: #111111 !important;
+  border-bottom: 3px solid #f25c71;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Navbar links, brand title, search, and tools */
+body.quarto-light .navbar .navbar-brand,
+body.quarto-light .navbar .navbar-nav .nav-link,
+body.quarto-light .navbar .quarto-navbar-tools a,
+body.quarto-light .navbar .quarto-navbar-tools button,
+body.quarto-light .navbar .quarto-color-scheme-toggle,
+body.quarto-light .navbar #quarto-search .aa-DetachedSearchButton,
+body.quarto-light .navbar #quarto-search .aa-SubmitIcon,
+.navbar .navbar-brand,
+.navbar .navbar-nav .nav-link,
+.navbar .quarto-navbar-tools a,
+.navbar .quarto-navbar-tools button,
+.navbar .quarto-color-scheme-toggle {
+  color: #111111 !important;
+}
+
+body.quarto-dark .navbar .navbar-brand,
+body.quarto-dark .navbar .navbar-nav .nav-link,
+body.quarto-dark .navbar .quarto-navbar-tools a,
+body.quarto-dark .navbar .quarto-navbar-tools button,
+body.quarto-dark .navbar .quarto-color-scheme-toggle,
+body.quarto-dark .navbar #quarto-search .aa-DetachedSearchButton,
+body.quarto-dark .navbar #quarto-search .aa-SubmitIcon {
+  color: #f5f4f4 !important;
+}
+
+body.quarto-light .navbar .nav-link:hover,
+body.quarto-light .navbar .nav-link.active,
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: #c8102e !important;
+}
+
+body.quarto-dark .navbar .nav-link:hover,
+body.quarto-dark .navbar .nav-link.active {
+  color: #f25c71 !important;
+}
+
+.navbar .nav-link.active {
+  font-weight: 600;
+}
+
+.navbar .nav-link {
+  font-weight: 500;
+  transition: color 180ms ease;
+}
+
+/* Keep navbar hamburger icon visible on dark background */
+body.quarto-dark .navbar .navbar-toggler {
+  border-color: rgba(245, 244, 244, 0.3);
+}
+
+body.quarto-dark .navbar .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+/* Full horizontal Scaffold logo + divider before product title */
+.navbar-brand-container {
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 0.85rem;
+  margin-right: 0.85rem;
+  border-right: 1px solid var(--wf-divider);
+}
+
+.navbar-logo {
+  max-height: 34px;
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.navbar-title {
+  font-family: "Ubuntu", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 575.98px) {
+  .navbar-logo {
+    max-height: 26px;
+    height: 26px;
+  }
+
+  .navbar-brand-logo {
+    padding-right: 0.6rem;
+    margin-right: 0.6rem;
+  }
+}
+
+/* Search & color-scheme toggle SVGs inside navbar */
+body.quarto-light .navbar .quarto-color-scheme-toggle > .bi::before,
+.navbar .quarto-color-scheme-toggle > .bi::before {
+  filter: none;
+}
+
+body.quarto-dark .navbar .quarto-color-scheme-toggle > .bi::before {
+  filter: invert(1);
+}
+
+body.quarto-dark .navbar #quarto-search svg {
+  fill: #f5f4f4;
+  color: #f5f4f4;
+}
+
+/* ============================================================================
+ * Home Page Full-Width Layout & Hero Banner
+ * ============================================================================ */
+
+body.quarto-document .page-layout-full #quarto-document-content,
+.page-columns .content {
+  padding-top: 0;
+}
+
+/* Pull hero flush beneath fixed navbar underline on home page */
+.wf-hero-wrap {
+  margin-top: -1rem;
+}
+
+.wf-hero {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1.5rem;
+  margin-bottom: 2.5rem;
+  background-color: var(--wf-canvas);
+  border-bottom: 1px solid var(--wf-divider);
+}
+
+.wf-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+body.quarto-light .wf-hero-bg.dark-content,
+body:not(.quarto-dark) .wf-hero-bg.dark-content {
+  display: none;
+}
+
+body.quarto-dark .wf-hero-bg.light-content {
+  display: none;
+}
+
+.wf-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 85% at 50% 50%,
+    var(--wf-hero-scrim-center) 0%,
+    var(--wf-hero-scrim-edge) 100%
+  );
+}
+
+.wf-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  text-align: center;
+}
+
+.wf-eyebrow {
+  display: inline-block;
+  font-family: "Ubuntu Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wf-accent);
+  border: 1px solid var(--wf-accent);
+  background-color: var(--wf-bg);
+  padding: 0.25rem 0.65rem;
+  border-radius: 3px;
+  margin-bottom: 0.9rem;
+}
+
+.wf-hero h1 {
+  font-family: "Ubuntu", system-ui, -apple-system, sans-serif;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--wf-fg);
+  margin: 0 0 0.75rem;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wf-hero-lead {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: clamp(1.05rem, 2vw, 1.22rem);
+  line-height: 1.55;
+  color: var(--wf-fg-secondary);
+  max-width: 58ch;
+  margin: 0 auto 1.75rem;
+}
+
+.wf-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.wf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.35rem;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.wf-btn-primary {
+  background-color: var(--wf-accent);
+  color: var(--wf-accent-fg) !important;
+  border: 1.5px solid var(--wf-accent);
+}
+
+.wf-btn-primary:hover {
+  background-color: var(--wf-accent-hover);
+  border-color: var(--wf-accent-hover);
+  color: var(--wf-accent-fg) !important;
+  text-decoration: none;
+}
+
+.wf-btn-secondary {
+  background-color: var(--wf-bg);
+  color: var(--wf-fg) !important;
+  border: 1.5px solid var(--wf-fg);
+}
+
+.wf-btn-secondary:hover {
+  background-color: var(--wf-surface);
+  border-color: var(--wf-accent);
+  color: var(--wf-accent) !important;
+  text-decoration: none;
+}
+
+/* ============================================================================
+ * Content Container & Swiss-Minimalist Card Grids
+ * ============================================================================ */
+
+.wf-content {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+.wf-intro {
+  font-size: 1.06rem;
+  line-height: 1.65;
+  color: var(--wf-fg-secondary);
+  max-width: 72ch;
+  margin-bottom: 2.25rem;
+}
+
+.wf-content h2 {
+  font-family: "Ubuntu", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--wf-border);
+}
+
+.wf-grid,
+.wf-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 1.25rem 0 2.25rem;
+}
+
+.wf-doc-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.wf-card,
+.wf-doc-card {
+  background-color: var(--wf-surface);
+  border: 1px solid var(--wf-border);
+  border-top: 2px solid var(--wf-accent);
+  border-radius: 4px;
+  padding: 1.25rem 1.35rem;
+}
+
+.wf-card-icon {
+  display: inline-block;
+  font-size: 1.25rem;
+  color: var(--wf-accent);
+  margin-bottom: 0.55rem;
+}
+
+.wf-card h3,
+.wf-doc-card h3 {
+  font-family: "Ubuntu", system-ui, -apple-system, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--wf-fg);
+  margin: 0 0 0.45rem;
+}
+
+.wf-card p,
+.wf-doc-card p {
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--wf-fg-muted);
+  margin: 0;
+}
+
+.wf-doc-card {
+  display: block;
+  text-decoration: none;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.wf-doc-card:hover {
+  border-color: var(--wf-accent);
+  background-color: var(--wf-bg);
+  text-decoration: none;
+}
+
+.wf-doc-card:hover h3 {
+  color: var(--wf-accent);
+}
+
+/* ============================================================================
+ * Footer
+ * ============================================================================ */
+
+.nav-footer {
+  border-top: 1px solid var(--wf-border);
+  color: var(--wf-fg-muted);
+}
+
+.nav-footer a {
+  color: var(--wf-fg-muted);
+}
+
+.nav-footer a:hover {
+  color: var(--wf-accent);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .navbar .nav-link,
+  .wf-btn,
+  .wf-doc-card {
+    transition: none;
+  }
+}

@@ -1,40 +1,70 @@
 ---
-title: "wireframe"
-subtitle: "Multi-Format Data Dictionaries and Schema-Driven Synthetic Data"
-toc: true
+pagetitle: "wireframe — Multi-Format Data Dictionaries & Synthetic Data"
+title-block-style: none
+toc: false
+page-layout: full
 ---
 
-`wireframe` provides lightweight, format-neutral data dictionaries and
-schema-driven synthetic data generation for epidemiology and global health
-workflows.
+::: {.column-screen .wf-hero-wrap}
+```{=html}
+<section class="wf-hero" aria-label="wireframe overview">
+  <img src="_extensions/scaffold-brand/assets/banners/banner-light.png" alt="" aria-hidden="true" class="wf-hero-bg light-content">
+  <img src="_extensions/scaffold-brand/assets/banners/banner-dark.png" alt="" aria-hidden="true" class="wf-hero-bg dark-content">
+  <div class="wf-hero-inner">
+    <span class="wf-eyebrow">R Package · Epidemiology &amp; Global Health</span>
+    <h1>wireframe</h1>
+    <p class="wf-hero-lead">Multi-format data dictionaries and schema-driven synthetic data generation behind one clean, format-neutral interface.</p>
+    <div class="wf-hero-actions">
+      <a class="wf-btn wf-btn-primary" href="articles/getting-started.html">Get Started <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a class="wf-btn wf-btn-secondary" href="reference/index.html">Function Reference</a>
+    </div>
+  </div>
+</section>
+```
+:::
 
-It reads and writes multiple dictionary formats behind a single two-verb facade
-(`read_dict()` / `write_dict()`), stores them in a canonical `tibble` subclass
-(`<wireframe_dict>`) that works seamlessly with `{dplyr}`, `{matchmaker}`, and
-`{labelled}`, infers privacy-sanitised dictionaries from existing data frames
-(`gen_dict()` / `sanitise_dict()`), and generates schema-driven synthetic
-datasets (`gen_data()`).
+::: {.wf-content}
+
+::: {.wf-intro}
+`wireframe` reads and writes multiple dictionary formats behind a single two-verb facade (`read_dict()` / `write_dict()`), stores them in a canonical `tibble` subclass (`<wireframe_dict>`) that interoperates with `{dplyr}`, `{matchmaker}`, and `{labelled}`, infers privacy-sanitised dictionaries from existing data frames (`gen_dict()` / `sanitise_dict()`), and generates schema-driven synthetic datasets (`gen_data()`).
+:::
 
 ## Key Features
 
-- **Canonical `<wireframe_dict>` class:** A `tibble` subclass with nested
-  `options`, lossless `ext` container, `validate_dict()`, `as_flat()`,
-  `as_split()`, and `dplyr` class preservation.
-- **Language-neutral expression mini-DSL:** Shared boolean syntax for
-  `relevant` skip logic and `constraint` rules with safe base-R parsing and
-  evaluation plus ODK XPath translation.
-- **Format adapters:** Read and write **ODK XLSForm** (`.xlsx`, preserving
-  groups, repeats, multilingual `label::<lang>`, and extra columns) as well as
-  generic **CSV** and two-sheet **XLSX** workbooks.
-- **Privacy-sanitised inference:** `gen_dict()` infers dictionaries from single
-  data frames or named lists of data frames (reading `haven`/`labelled`
-  attributes directly) with privacy sanitisation via `sanitise_dict()`.
-- **Multilingual labelling:** Apply variable and value labels compatible with
-  `{labelled}` / `{haven}` via `apply_labels()` and translate dataset values
-  with `{matchmaker}`.
-- **Synthetic data generation:** `gen_data()` generates single- and
-  multi-table synthetic datasets with topological skip-logic and constraint
-  enforcement.
+```{=html}
+<div class="wf-grid">
+  <div class="wf-card">
+    <i class="bi bi-table wf-card-icon" aria-hidden="true"></i>
+    <h3>Canonical <code>&lt;wireframe_dict&gt;</code></h3>
+    <p>A <code>tibble</code> subclass with nested <code>options</code>, lossless <code>ext</code> metadata, <code>validate_dict()</code>, <code>as_flat()</code>, <code>as_split()</code>, and <code>dplyr</code> class preservation.</p>
+  </div>
+  <div class="wf-card">
+    <i class="bi bi-file-earmark-spreadsheet wf-card-icon" aria-hidden="true"></i>
+    <h3>Format Adapters</h3>
+    <p>Read and write ODK XLSForm (<code>.xlsx</code>, preserving groups, repeats, multilingual labels, and extra columns), flat CSV, and two-sheet Excel workbooks.</p>
+  </div>
+  <div class="wf-card">
+    <i class="bi bi-shield-check wf-card-icon" aria-hidden="true"></i>
+    <h3>Privacy-Sanitised Inference</h3>
+    <p>Infer dictionaries from single data frames or named lists with <code>gen_dict()</code> (reading <code>haven</code>/<code>labelled</code> attributes) and sanitise via <code>sanitise_dict()</code>.</p>
+  </div>
+  <div class="wf-card">
+    <i class="bi bi-shuffle wf-card-icon" aria-hidden="true"></i>
+    <h3>Schema-Driven Synthetic Data</h3>
+    <p>Generate single- and multi-table synthetic datasets with <code>gen_data()</code> respecting types, bounds, topological skip logic, and constraints.</p>
+  </div>
+  <div class="wf-card">
+    <i class="bi bi-braces wf-card-icon" aria-hidden="true"></i>
+    <h3>Language-Neutral Mini-DSL</h3>
+    <p>Shared boolean syntax for <code>relevant</code> skip logic and <code>constraint</code> rules with safe base-R parsing, evaluation, and ODK XPath translation.</p>
+  </div>
+  <div class="wf-card">
+    <i class="bi bi-translate wf-card-icon" aria-hidden="true"></i>
+    <h3>Multilingual Labelling</h3>
+    <p>Apply <code>{labelled}</code> / <code>{haven}</code> variable and value labels via <code>apply_labels()</code> and recode or translate values cleanly with <code>{matchmaker}</code>.</p>
+  </div>
+</div>
+```
 
 ## Installation
 
@@ -70,11 +100,29 @@ sim_lbl <- apply_labels(sim, dict, lang = "en")
 
 ## Documentation
 
-- [**Get Started**](articles/getting-started.qmd) — End-to-end walkthrough of
-  dictionary inference, validation, synthetic data generation, and reshaping.
-- [**Function Reference**](reference/index.qmd) — Complete API reference
-  generated from package documentation.
-- [**Canonical Schema Specification**](spec/canonical-schema.qmd) —
-  Language-agnostic schema shared across R, Python, and Julia.
-- [**Expression Mini-DSL Specification**](spec/expr-dsl.qmd) — Skip-logic and
-  constraint grammar and format translation mapping.
+```{=html}
+<div class="wf-doc-grid">
+  <a class="wf-doc-card" href="articles/getting-started.html">
+    <i class="bi bi-play-circle wf-card-icon" aria-hidden="true"></i>
+    <h3>Get Started</h3>
+    <p>End-to-end walkthrough of inference, validation, synthetic data generation, and reshaping.</p>
+  </a>
+  <a class="wf-doc-card" href="reference/index.html">
+    <i class="bi bi-journal-code wf-card-icon" aria-hidden="true"></i>
+    <h3>Function Reference</h3>
+    <p>Complete API reference generated from package documentation.</p>
+  </a>
+  <a class="wf-doc-card" href="spec/canonical-schema.html">
+    <i class="bi bi-diagram-3 wf-card-icon" aria-hidden="true"></i>
+    <h3>Canonical Schema</h3>
+    <p>Language-agnostic schema shared across R, Python, and Julia.</p>
+  </a>
+  <a class="wf-doc-card" href="spec/expr-dsl.html">
+    <i class="bi bi-code-square wf-card-icon" aria-hidden="true"></i>
+    <h3>Expression Mini-DSL</h3>
+    <p>Skip-logic and constraint grammar with format translation mapping.</p>
+  </a>
+</div>
+```
+
+:::

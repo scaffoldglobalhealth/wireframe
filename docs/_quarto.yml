@@ -18,7 +18,8 @@ website:
   repo-actions: [edit, issue]
   favicon: _extensions/scaffold-brand/assets/logos/favicon.png
   navbar:
-    logo: _extensions/scaffold-brand/assets/logos/brackets.png
+    background: light
+    logo: medium
     logo-alt: "Scaffold Global Health"
     left:
       - text: "Home"
@@ -48,6 +49,7 @@ website:
 format:
   html:
     toc: true
+    css: styles.css
     code-copy: true
     code-overflow: wrap
     respect-user-color-scheme: true
