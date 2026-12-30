@@ -1,0 +1,8 @@
+.Rhistory
+.RData
+.Rproj.user
+*.tar.gz
+*.Rcheck/
+inst/doc
+Meta/
+Feedback/

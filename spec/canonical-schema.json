@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scaffoldglobalhealth/wireframe/spec/canonical-schema.json",
+  "title": "wireframe Canonical Data Dictionary",
+  "type": "object",
+  "required": ["variables"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": { "type": ["string", "null"] },
+        "id": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "source_format": { "type": ["string", "null"] },
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "settings": { "type": "object" },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["parent_table", "parent_key", "child_table", "child_key"],
+            "properties": {
+              "parent_table": { "type": "string" },
+              "parent_key": { "type": "string" },
+              "child_table": { "type": "string" },
+              "child_key": { "type": "string" }
+            }
+          }
+        },
+        "sanitised": { "type": "boolean" },
+        "privacy_audit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "table": { "type": "string" },
+              "name": { "type": "string" },
+              "action": { "type": "string" },
+              "detail": { "type": "string" }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["table", "name", "type", "options", "ext"],
+        "properties": {
+          "table": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "enum": [
+              "integer",
+              "decimal",
+              "text",
+              "date",
+              "datetime",
+              "boolean",
+              "select_one",
+              "select_multiple",
+              "geopoint"
+            ]
+          },
+          "label": { "type": ["string", "null"] },
+          "choice_list": { "type": ["string", "null"] },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["option_code", "option_label", "option_order"],
+              "properties": {
+                "option_code": { "type": "string" },
+                "option_label": { "type": "string" },
+                "option_order": { "type": "integer", "minimum": 1 },
+                "is_missing": { "type": "boolean" }
+              },
+              "patternProperties": {
+                "^option_label_[a-zA-Z0-9_]+$": { "type": ["string", "null"] }
+              },
+              "additionalProperties": true
+            }
+          },
+          "description": { "type": ["string", "null"] },
+          "units": { "type": ["string", "null"] },
+          "required": { "type": ["boolean", "null"] },
+          "unique": { "type": ["boolean", "null"] },
+          "min": { "type": ["string", "null"] },
+          "max": { "type": ["string", "null"] },
+          "constraint": { "type": ["string", "null"] },
+          "constraint_message": { "type": ["string", "null"] },
+          "relevant": { "type": ["string", "null"] },
+          "group": { "type": ["string", "null"] },
+          "ext": { "type": "object" }
+        },
+        "patternProperties": {
+          "^label_[a-zA-Z0-9_]+$": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

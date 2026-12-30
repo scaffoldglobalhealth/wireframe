@@ -1,0 +1,10 @@
+^spec$
+^\.github$
+^LICENSE\.md$
+^README\.Rmd$
+^\.gitignore$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.git$
+^Feedback$
+^\.agents$
