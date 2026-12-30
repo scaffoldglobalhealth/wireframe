@@ -6,7 +6,7 @@
 :root {
   --wf-bg: #ffffff;
   --wf-surface: #f7f6f6;
-  --wf-canvas: #e8e7e7;
+  --wf-canvas: #ffffff;
   --wf-border: #e2dfdd;
   --wf-divider: #d6d3d1;
   --wf-fg: #111111;
@@ -15,8 +15,8 @@
   --wf-accent: #c8102e;
   --wf-accent-hover: #a40d26;
   --wf-accent-fg: #ffffff;
-  --wf-hero-scrim-center: rgba(232, 231, 231, 0.86);
-  --wf-hero-scrim-edge: rgba(232, 231, 231, 0.14);
+  --wf-hero-scrim-center: rgba(255, 255, 255, 0.88);
+  --wf-hero-scrim-edge: rgba(255, 255, 255, 0.08);
 }
 
 body.quarto-dark {
@@ -211,7 +211,7 @@ main#quarto-document-content:has(.wf-hero) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3.5rem 1.5rem;
+  padding: 2.75rem 1.5rem 3rem;
   margin-bottom: 2.5rem;
   background-color: var(--wf-canvas);
   border-bottom: 1px solid var(--wf-divider);
@@ -285,13 +285,37 @@ body.quarto-dark .wf-hero-bg.light-content {
   padding-bottom: 0;
 }
 
+.wf-hero .wf-hero-logo-heading {
+  margin: 0.25rem 0 1rem;
+  padding: 0;
+  border: none;
+  line-height: 1;
+}
+
+.wf-hero-logo {
+  width: clamp(160px, 24vw, 210px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+body.quarto-light .wf-hero-logo.dark-content,
+body:not(.quarto-dark) .wf-hero-logo.dark-content {
+  display: none;
+}
+
+body.quarto-dark .wf-hero-logo.light-content {
+  display: none;
+}
+
 .wf-hero-lead {
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   font-size: clamp(1.05rem, 2vw, 1.22rem);
+  font-weight: 500;
   line-height: 1.55;
   color: var(--wf-fg-secondary);
   max-width: 58ch;
-  margin: 0 auto 1.75rem;
+  margin: 0 auto 1.5rem;
 }
 
 .wf-hero-actions {
