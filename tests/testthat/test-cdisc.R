@@ -162,7 +162,7 @@ test_that("CDISC regressions: missing Mandatory/Comparator, NA meta, primary lab
     label = "Age",
     label_fr = "Age (ans)"
   ))
-  write_dict(d_bare, tmp_lbl, format = "define_xml")
+  write_dict(d_bare, tmp_lbl, format = "cdisc")
   raw_lbl <- paste(readLines(tmp_lbl, warn = FALSE), collapse = "\n")
   expect_false(grepl(">NA<", raw_lbl, fixed = TRUE))
   expect_false(grepl('="NA"', raw_lbl, fixed = TRUE))

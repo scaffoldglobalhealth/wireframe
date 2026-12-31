@@ -21,11 +21,14 @@ Early development (Phases 0–3):
 - Language-neutral boolean mini-DSL for `relevant` skip logic and `constraint`
   rules (with safe base-R recursive-descent parser/evaluator, ODK XPath, and
   REDCap branching logic translation).
-- Format adapters (8 formats behind `read_dict()` / `write_dict()`):
+- Format adapters (7 formats behind `read_dict()` / `write_dict()`):
   - **ODK XLSForm** (`.xlsx`, preserving groups, repeats, multi-form `sheet =`,
     multilingual `label::<lang>`, and extra columns)
-  - **CSV** (flat) and two-sheet **XLSX** (`variables` / `choices`)
-  - **`data-dict.yaml`** (`tidyverse/data-dict` v0.1.0, requires `{yaml}`)
+  - **Tabular** (`format = "tabular"`: flat CSV or two-sheet XLSX
+    `variables` / `choices`; `read_dict()` also accepts a flat data frame or a
+    named list of `variables` / `choices` data frames)
+  - **`data-dict.yaml`** (`format = "datadict_yaml"`, `tidyverse/data-dict`
+    v0.1.0, requires `{yaml}`)
   - **REDCap** (18-column CSV/XLSX, branching logic translation, `Identifier?`
     metadata)
   - **DHIS2** (metadata JSON & `OptionCodes` XLSX, requires `{jsonlite}` /

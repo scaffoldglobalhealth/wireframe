@@ -119,13 +119,13 @@ test_that("full always-on multi-sheet ODK round-trip mirrors complex outbreak an
   expect_equal(d_m2$relevant, d_m1$relevant)
 
   # CSV and two-sheet XLSX round-trips
-  write_dict(d_mort, p_csv, format = "csv")
-  d_csv <- read_dict(p_csv, format = "csv")
+  write_dict(d_mort, p_csv, format = "tabular")
+  d_csv <- read_dict(p_csv, format = "tabular")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d_mort$name)
 
-  write_dict(d_mort, p_xlsx, format = "xlsx")
-  d_xlsx <- read_dict(p_xlsx, format = "xlsx")
+  write_dict(d_mort, p_xlsx, format = "tabular")
+  d_xlsx <- read_dict(p_xlsx, format = "tabular")
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d_mort$name)
 
