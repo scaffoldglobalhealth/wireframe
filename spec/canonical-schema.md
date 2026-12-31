@@ -77,7 +77,7 @@ variable table never collides with variable-level `label` / `label_<lang>`.
 | `title` | `string` | Human-readable dictionary/form title. |
 | `id` | `string` | Machine-readable dictionary/form identifier. |
 | `version` | `string` | Dictionary version string. |
-| `source_format` | `string` | Originating format (e.g. `"odk"`, `"csv"`, `"xlsx"`, `"data.frame"`). |
+| `source_format` | `string` | Originating format (e.g. `"odk"`, `"tabular"`, `"datadict_yaml"`, `"data.frame"`). |
 | `languages` | `array<string>` | Declared language codes (e.g. `["en", "fr"]`). |
 | `settings` | `object` | Format-level settings (e.g. ODK `settings` sheet). |
 | `relationships` | `array<object>` | Optional PK/FK links between tables (`parent_table`, `parent_key`, `child_table`, `child_key`). |

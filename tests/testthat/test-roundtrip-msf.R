@@ -28,14 +28,14 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   expect_equal(d_odk$label_french, d$label_french)
 
   # CSV and two-sheet XLSX round-trips
-  write_dict(d, p_csv, format = "csv")
-  d_csv <- read_dict(p_csv, format = "csv")
+  write_dict(d, p_csv, format = "tabular")
+  d_csv <- read_dict(p_csv, format = "tabular")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d$name)
   expect_equal(d_csv$type, d$type)
 
-  write_dict(d, p_xlsx, format = "xlsx")
-  d_xlsx <- read_dict(p_xlsx, format = "xlsx")
+  write_dict(d, p_xlsx, format = "tabular")
+  d_xlsx <- read_dict(p_xlsx, format = "tabular")
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d$name)
   expect_equal(d_xlsx$type, d$type)
@@ -103,13 +103,13 @@ test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary",
   expect_equal(d_odk2$relevant, d_odk1$relevant)
 
   # CSV and two-sheet XLSX round-trips
-  write_dict(d, p_csv, format = "csv")
-  d_csv <- read_dict(p_csv, format = "csv")
+  write_dict(d, p_csv, format = "tabular")
+  d_csv <- read_dict(p_csv, format = "tabular")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d$name)
 
-  write_dict(d, p_xlsx, format = "xlsx")
-  d_xlsx <- read_dict(p_xlsx, format = "xlsx")
+  write_dict(d, p_xlsx, format = "tabular")
+  d_xlsx <- read_dict(p_xlsx, format = "tabular")
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d$name)
 

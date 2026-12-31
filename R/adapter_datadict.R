@@ -131,7 +131,7 @@ datadict_bool_handler <- function(x) {
   as.character(x)
 }
 
-read_dict_datadict <- function(path, clean = FALSE) {
+read_dict_datadict_yaml <- function(path, clean = FALSE) {
   require_pkg("yaml", "to read data-dict.yaml files")
   doc <- yaml::read_yaml(
     path,
@@ -426,7 +426,7 @@ read_dict_datadict <- function(path, clean = FALSE) {
     title = if (!is.null(meta_title)) as.character(meta_title) else NA_character_,
     id = if (!is.null(doc$id)) as.character(doc$id) else NA_character_,
     version = if (!is.null(meta_ver)) as.character(meta_ver) else NA_character_,
-    source_format = "datadict",
+    source_format = "datadict_yaml",
     languages = langs_env$langs,
     relationships = rels,
     settings = extra_top
@@ -549,7 +549,7 @@ build_datadict_column <- function(dict, i, langs, rels, emit_col_fk = TRUE) {
   entry
 }
 
-write_dict_datadict <- function(dict, path) {
+write_dict_datadict_yaml <- function(dict, path) {
   require_pkg("yaml", "to write data-dict.yaml files")
   meta <- dict_meta(dict)
   langs <- detect_dict_langs(dict)

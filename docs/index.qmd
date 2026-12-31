@@ -53,7 +53,7 @@ page-layout: full
   <div class="wf-card">
     <i class="bi bi-file-earmark-spreadsheet wf-card-icon" aria-hidden="true"></i>
     <h3>Format Adapters</h3>
-    <p>Read and write ODK XLSForm (<code>.xlsx</code>, preserving groups, repeats, multilingual labels, and extra columns), flat CSV, and two-sheet Excel workbooks.</p>
+    <p>Read and write ODK XLSForm (<code>.xlsx</code>, preserving groups, repeats, multilingual labels, and extra columns) and tabular dictionaries (CSV or two-sheet XLSX; <code>read_dict()</code> also accepts in-memory data frames or <code>variables</code>/<code>choices</code> lists).</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-shield-check wf-card-icon" aria-hidden="true"></i>

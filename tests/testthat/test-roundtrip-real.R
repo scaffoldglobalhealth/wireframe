@@ -27,8 +27,8 @@ test_that("real WHO Go.Data Cholera and Measles JSON templates round-trip and si
   expect_equal(d_chol_rt$relevant, d_chol$relevant)
   expect_true(all(c("en", "fr", "es", "ar", "ru", "pt") %in% dict_meta(d_chol_rt)$languages))
 
-  write_dict(d_chol, p_csv, format = "csv")
-  d_chol_csv <- read_dict(p_csv, format = "csv")
+  write_dict(d_chol, p_csv, format = "tabular")
+  d_chol_csv <- read_dict(p_csv, format = "tabular")
   expect_silent(validate_dict(d_chol_csv))
   expect_equal(d_chol_csv$name, d_chol$name)
 
@@ -127,8 +127,8 @@ test_that("real DHIS2 MSF Cholera XLSX and Pregnancy JSON round-trip and simulat
   expect_silent(validate_dict(d_msf_j))
   expect_equal(d_msf_j$name, d_msf$name)
 
-  write_dict(d_msf, p_msf_csv, format = "csv")
-  d_msf_c <- read_dict(p_msf_csv, format = "csv")
+  write_dict(d_msf, p_msf_csv, format = "tabular")
+  d_msf_c <- read_dict(p_msf_csv, format = "tabular")
   expect_silent(validate_dict(d_msf_c))
   expect_equal(d_msf_c$name, d_msf$name)
 
@@ -144,10 +144,10 @@ test_that("real tidyverse data-dict.yaml (Alaska otters) round-trips with FK int
   p_ot <- test_path("testdata", "tidyverse-otters-datadict.yaml")
   expect_true(file.exists(p_ot))
 
-  d <- read_dict(p_ot, format = "datadict")
+  d <- read_dict(p_ot, format = "datadict_yaml")
   expect_true(is_wireframe_dict(d))
   expect_silent(validate_dict(d))
-  expect_equal(dict_meta(d)$source_format, "datadict")
+  expect_equal(dict_meta(d)$source_format, "datadict_yaml")
   expect_true(all(c("otters", "measurements", "replicates", "fetuses", "locations") %in% unique(d$table)))
   expect_equal(dict_meta(d)$title, "alaska-otters")
 
@@ -166,15 +166,15 @@ test_that("real tidyverse data-dict.yaml (Alaska otters) round-trips with FK int
   p_csv <- tempfile(fileext = ".csv")
   on.exit(unlink(c(p_yaml, p_csv)), add = TRUE)
 
-  write_dict(d, p_yaml, format = "datadict")
-  d_rt <- read_dict(p_yaml, format = "datadict")
+  write_dict(d, p_yaml, format = "datadict_yaml")
+  d_rt <- read_dict(p_yaml, format = "datadict_yaml")
   expect_silent(validate_dict(d_rt))
   expect_equal(d_rt$name, d$name)
   expect_equal(d_rt$table, d$table)
   expect_equal(nrow(dict_meta(d_rt)$relationships), nrow(rels))
 
-  write_dict(d, p_csv, format = "csv")
-  d_csv <- read_dict(p_csv, format = "csv")
+  write_dict(d, p_csv, format = "tabular")
+  d_csv <- read_dict(p_csv, format = "tabular")
   expect_silent(validate_dict(d_csv))
   expect_equal(d_csv$name, d$name)
 
@@ -273,8 +273,8 @@ test_that("real CDISC Define-XML 1.0 (pilot01) and 2.1 (rwdl) round-trip and sim
   expect_equal(d_p01_rt$name, d_p01$name)
   expect_equal(nrow(dict_meta(d_p01_rt)$relationships), nrow(rels))
 
-  write_dict(d_p01, p_p01_csv, format = "csv")
-  d_p01_csv <- read_dict(p_p01_csv, format = "csv")
+  write_dict(d_p01, p_p01_csv, format = "tabular")
+  d_p01_csv <- read_dict(p_p01_csv, format = "tabular")
   expect_silent(validate_dict(d_p01_csv))
   expect_equal(nrow(d_p01_csv), nrow(d_p01))
 

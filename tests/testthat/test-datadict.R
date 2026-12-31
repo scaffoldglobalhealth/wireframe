@@ -53,10 +53,10 @@ test_that("data-dict.yaml single-table round-trip preserves schema and metadata"
   )
   writeLines(yaml_text, tmp_in)
 
-  d <- read_dict(tmp_in, format = "datadict")
+  d <- read_dict(tmp_in, format = "datadict_yaml")
   expect_true(is_wireframe_dict(d))
   expect_true(validate_dict(d, error = FALSE)$valid)
-  expect_equal(dict_meta(d)$source_format, "datadict")
+  expect_equal(dict_meta(d)$source_format, "datadict_yaml")
   expect_equal(dict_meta(d)$title, "Outbreak Linelist")
   expect_true("fr" %in% dict_meta(d)$languages)
 
@@ -82,8 +82,8 @@ test_that("data-dict.yaml single-table round-trip preserves schema and metadata"
   expect_equal(d$relevant[d$name == "pregnant"], "sex == 'F'")
 
   # Write back and re-read
-  write_dict(d, tmp_out, format = "datadict")
-  d2 <- read_dict(tmp_out, format = "datadict")
+  write_dict(d, tmp_out, format = "datadict_yaml")
+  d2 <- read_dict(tmp_out, format = "datadict_yaml")
   expect_true(validate_dict(d2, error = FALSE)$valid)
   expect_equal(d2$name, d$name)
   expect_equal(d2$type, d$type)
@@ -130,7 +130,7 @@ test_that("data-dict.yaml multi-table round-trip preserves foreign keys", {
   )
   writeLines(yaml_text, tmp)
 
-  d <- read_dict(tmp, format = "yaml")
+  d <- read_dict(tmp, format = "datadict_yaml")
   expect_true(validate_dict(d, error = FALSE)$valid)
   expect_equal(unique(d$table), c("patients", "visits"))
   rels <- dict_meta(d)$relationships
@@ -139,8 +139,8 @@ test_that("data-dict.yaml multi-table round-trip preserves foreign keys", {
   expect_equal(rels$parent_key, "pid")
   expect_equal(rels$child_table, "visits")
 
-  write_dict(d, tmp2, format = "yaml")
-  d2 <- read_dict(tmp2, format = "yaml")
+  write_dict(d, tmp2, format = "datadict_yaml")
+  d2 <- read_dict(tmp2, format = "datadict_yaml")
   expect_equal(nrow(dict_meta(d2)$relationships), 1L)
   sim <- gen_data(d2, n = 20, seed = 7)
   expect_true(is.list(sim))
@@ -196,7 +196,7 @@ test_that("data-dict.yaml regression fixes: YAML 1.1 codes, multi-assert parens,
   )
   writeLines(yaml_text, tmp)
 
-  d <- read_dict(tmp, format = "datadict", clean = TRUE)
+  d <- read_dict(tmp, format = "datadict_yaml", clean = TRUE)
   expect_true(validate_dict(d, error = FALSE)$valid)
 
   # YAML 1.1 boolean-like codes remain literal strings
@@ -219,7 +219,7 @@ test_that("data-dict.yaml regression fixes: YAML 1.1 codes, multi-assert parens,
 
   # Filtering out Labs drops Labs relationship on YAML write
   d_sub <- dplyr::filter(d, table %in% c("Patients", "Visits"))
-  write_dict(d_sub, tmp_out, format = "datadict")
+  write_dict(d_sub, tmp_out, format = "datadict_yaml")
   raw_out <- yaml::read_yaml(tmp_out, eval.expr = FALSE)
   expect_equal(length(raw_out$relationships), 1L)
 

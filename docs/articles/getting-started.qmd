@@ -106,9 +106,13 @@ and attach variable and value labels:
 
 ```{r}
 #| eval: false
-# Read or write ODK XLSForm, CSV, or two-sheet Excel dictionaries
-odk_dict <- read_dict("survey.xlsx")
+# Read or write ODK XLSForm or tabular (CSV/XLSX) dictionaries
+odk_dict <- read_dict("survey.xlsx", format = "odk")
 write_dict(dict, "linelist_odk.xlsx", format = "odk")
+
+# Tabular dictionaries accept CSV/XLSX paths or in-memory data frames/lists
+tabular_dict <- read_dict(as_flat(dict, keep_empty = TRUE), format = "tabular")
+write_dict(dict, "linelist_tabular.csv", format = "tabular")
 
 # Recode or translate dataset values using {matchmaker}
 flat <- as_flat(odk_dict)
