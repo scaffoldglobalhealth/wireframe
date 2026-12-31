@@ -11,7 +11,7 @@ Description: Lightweight, format-neutral data dictionaries for epidemiology
     (ODK XLSForm, flat CSV, two-sheet Excel workbooks, 'data-dict.yaml',
     REDCap, DHIS2, WHO Go.Data, and CDISC Define-XML) into a canonical tibble
     subclass that interoperates cleanly with 'dplyr', 'matchmaker', and
-    'labelled', infers dictionaries from existing data frames with user-guided PII sanitisation,
+    'labelled', infers dictionaries from existing data frames with user-guided PII sanitisation and rule suggestions,
     and generates schema-driven synthetic datasets with topological skip-logic
     and constraint enforcement.
 License: MIT + file LICENSE

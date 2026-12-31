@@ -7,7 +7,6 @@ gen_dict(
   max_choices = 20L,
   id_cols = NULL,
   clean = FALSE,
-  constraints = TRUE,
   path = NULL,
   format = NULL,
   ...
@@ -19,8 +18,6 @@ gen_dict(
 \code{select_one}.}
 \item{id_cols}{Column names forced to unique \code{text} identifiers.}
 \item{clean}{Convert variable names and choice codes to lower snake_case.}
-\item{constraints}{Infer numeric/date bounds and basic sex-to-pregnancy skip
-logic.}
 \item{path}{Optional file path to write the dictionary via \code{write_dict()}.}
 \item{format}{Dictionary format required when \code{path} is supplied for
 \code{write_dict()}.}
@@ -32,5 +29,8 @@ A \code{<wireframe_dict>} object (invisibly from \code{gen_dict()} when
 }
 \description{
 \code{gen_dict()} infers a canonical dictionary from single or multi-table data
-frames, reading \code{haven}/\code{labelled} attributes directly.
+frames, reading \code{haven}/\code{labelled} attributes directly. Bounds,
+\code{relevant} skip logic, and \code{constraint} rules are not inferred
+automatically; use \code{suggest_restrictions()} to review suggestions and
+\code{apply_restrictions()} to add selected rules.
 }

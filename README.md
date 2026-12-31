@@ -8,7 +8,8 @@ two-verb facade (`read_dict()` / `write_dict()`), stores them in a canonical
 `tibble` subclass (`<wireframe_dict>`) that works seamlessly with `{dplyr}`,
 `{matchmaker}`, and `{labelled}`, infers dictionaries from existing data
 frames (`gen_dict()`) with user-guided PII sanitisation (`suggest_sanitisation()`
-/ `apply_sanitisation()`), and generates schema-driven synthetic datasets
+/ `apply_sanitisation()`) and rule suggestions (`suggest_restrictions()` /
+`apply_restrictions()`), and generates schema-driven synthetic datasets
 (`gen_data()`).
 
 ## Status
@@ -34,7 +35,8 @@ Early development (Phases 0–3):
   - **CDISC Define-XML** (1.0/2.0/2.1 / ODM 1.3 XML, requires `{xml2}`)
 - Dictionary inference (`gen_dict()`) from single data frames or named lists of
   data frames (reading `haven`/`labelled` attributes directly) with explicit
-  PII sanitisation (`suggest_sanitisation()` / `apply_sanitisation()`).
+  PII sanitisation (`suggest_sanitisation()` / `apply_sanitisation()`) and
+  rule suggestions (`suggest_restrictions()` / `apply_restrictions()`).
 - `{labelled}` / `{haven}` metadata application (`apply_labels()`).
 - Layer 1 automatic synthetic data generation (`gen_data()`) across single- and
   multi-table dictionaries with topological skip-logic and constraint
@@ -56,6 +58,12 @@ d <- gen_dict(my_linelist)
 suggestions <- suggest_sanitisation(d)
 chosen <- suggestions[suggestions$name %in% c("patient_name", "phone"), ]
 d <- apply_sanitisation(d, chosen)
+
+# Suggest validation/skip-logic rules, review, and apply selected rules
+rules <- suggest_restrictions(d, x = my_linelist)
+rules
+chosen_rules <- rules[rules$restriction_type %in% c("relevant", "constraint"), ]
+d <- apply_restrictions(d, chosen_rules)
 write_dict(d, "linelist_odk.xlsx", format = "odk")
 
 # Generate synthetic data matching types, bounds, skip logic & constraints

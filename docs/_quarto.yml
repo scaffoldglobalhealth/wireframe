@@ -68,6 +68,8 @@ pkgsite:
             - gen_dict.qmd
             - suggest_sanitisation.qmd
             - apply_sanitisation.qmd
+            - suggest_restrictions.qmd
+            - apply_restrictions.qmd
             - gen_data.qmd
         - section: "Construct, validate & inspect"
           contents:
