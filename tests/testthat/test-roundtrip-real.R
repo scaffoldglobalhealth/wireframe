@@ -44,9 +44,8 @@ test_that("real WHO Go.Data Cholera and Measles JSON templates round-trip and si
     expect_equal(nrow(rec_chol), 35L)
   }
 
-  d_chol_inf <- suppressMessages(gen_dict(sim_chol, sanitise = TRUE))
+  d_chol_inf <- gen_dict(sim_chol)
   expect_silent(validate_dict(d_chol_inf))
-  expect_true(isTRUE(dict_meta(d_chol_inf)$sanitised))
   expect_equal(nrow(gen_data(d_chol_inf, n = 15L, seed = 5L)), 15L)
 
   # --- Measles / Rubella ---
@@ -135,9 +134,8 @@ test_that("real DHIS2 MSF Cholera XLSX and Pregnancy JSON round-trip and simulat
 
   sim_msf <- gen_data(d_msf, n = 30L, seed = 42L)
   expect_equal(nrow(sim_msf), 30L)
-  d_msf_inf <- suppressMessages(gen_dict(sim_msf, sanitise = TRUE))
+  d_msf_inf <- gen_dict(sim_msf)
   expect_silent(validate_dict(d_msf_inf))
-  expect_true(isTRUE(dict_meta(d_msf_inf)$sanitised))
 })
 
 test_that("real tidyverse data-dict.yaml (Alaska otters) round-trips with FK integrity", {
@@ -187,12 +185,11 @@ test_that("real tidyverse data-dict.yaml (Alaska otters) round-trips with FK int
   expect_true(all(sim$fetuses$measurement_id %in% sim$measurements$measurement_id))
   expect_true(all(sim$measurements$location %in% sim$locations$location))
 
-  d_inf <- suppressMessages(gen_dict(sim, sanitise = TRUE))
+  d_inf <- gen_dict(sim)
   expect_silent(validate_dict(d_inf))
-  expect_true(isTRUE(dict_meta(d_inf)$sanitised))
 })
 
-test_that("real REDCapR CSV dictionaries round-trip, sanitise identifiers, and simulate", {
+test_that("real REDCapR CSV dictionaries round-trip, mask identifiers, and simulate", {
   # --- validation-types-1 ---
   p_vt <- test_path("testdata", "redcap-validation-types.csv")
   expect_true(file.exists(p_vt))
@@ -233,15 +230,15 @@ test_that("real REDCapR CSV dictionaries round-trip, sanitise identifiers, and s
   expect_equal(dict_meta(d_sm)$source_format, "redcap")
   expect_equal(unique(d_sm$table), "main")
 
-  ds <- sanitise_dict(d_sm, quiet = TRUE)
-  aud <- dict_meta(ds)$privacy_audit
-  pii_names <- aud$name[grepl("pii", aud$action)]
-  expect_true(all(c("name_first", "name_last", "dob", "email") %in% pii_names))
+  sugg <- suggest_sanitisation(d_sm)
+  expect_true(all(c("name_first", "name_last", "dob", "email") %in% sugg$name))
+  ds <- apply_sanitisation(d_sm, sugg[sugg$name %in% c("name_first", "name_last", "dob", "email"), , drop = FALSE])
+  expect_true(all(c("name_first", "name_last", "dob", "email") %in% dict_meta(ds)$privacy_audit$name))
 
   sim_sm <- gen_data(d_sm, n = 30L, seed = 42L)
   expect_true(is.data.frame(sim_sm))
   expect_equal(nrow(sim_sm), 30L)
-  d_sm_inf <- suppressMessages(gen_dict(sim_sm, sanitise = TRUE))
+  d_sm_inf <- gen_dict(sim_sm)
   expect_silent(validate_dict(d_sm_inf))
 })
 
@@ -286,9 +283,8 @@ test_that("real CDISC Define-XML 1.0 (pilot01) and 2.1 (rwdl) round-trip and sim
   expect_true(all(sim_p01$AE$USUBJID %in% sim_p01$DM$USUBJID))
   expect_true(all(sim_p01$VS$USUBJID %in% sim_p01$DM$USUBJID))
 
-  d_p01_inf <- suppressMessages(gen_dict(sim_p01, sanitise = TRUE))
+  d_p01_inf <- gen_dict(sim_p01)
   expect_silent(validate_dict(d_p01_inf))
-  expect_true(isTRUE(dict_meta(d_p01_inf)$sanitised))
 
   # --- Define-XML 2.1 (RWD Lineage Example 1) ---
   p_rwd <- test_path("testdata", "cdisc-rwdl-define21.xml")

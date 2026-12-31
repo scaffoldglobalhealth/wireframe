@@ -32,7 +32,7 @@ page-layout: full
 ```{=html}
 <div class="wf-intro-row">
   <div class="wf-intro-text">
-    <p><code>wireframe</code> reads and writes multiple dictionary formats behind a single two-verb facade (<code>read_dict()</code> / <code>write_dict()</code>), stores them in a canonical <code>tibble</code> subclass (<code>&lt;wireframe_dict&gt;</code>) that interoperates with <code>{dplyr}</code>, <code>{matchmaker}</code>, and <code>{labelled}</code>, infers privacy-sanitised dictionaries from existing data frames (<code>gen_dict()</code> / <code>sanitise_dict()</code>), and generates schema-driven synthetic datasets (<code>gen_data()</code>).</p>
+    <p><code>wireframe</code> reads and writes multiple dictionary formats behind a single two-verb facade (<code>read_dict()</code> / <code>write_dict()</code>), stores them in a canonical <code>tibble</code> subclass (<code>&lt;wireframe_dict&gt;</code>) that interoperates with <code>{dplyr}</code>, <code>{matchmaker}</code>, and <code>{labelled}</code>, infers dictionaries from existing data frames (<code>gen_dict()</code>) with user-guided PII sanitisation (<code>suggest_sanitisation()</code> / <code>apply_sanitisation()</code>), and generates schema-driven synthetic datasets (<code>gen_data()</code>).</p>
   </div>
   <div class="wf-intro-logo">
     <img src="_extensions/scaffold-brand/assets/hex/wireframe-light.png" alt="wireframe package hex logo" class="wf-hex-logo light-content">
@@ -57,8 +57,8 @@ page-layout: full
   </div>
   <div class="wf-card">
     <i class="bi bi-shield-check wf-card-icon" aria-hidden="true"></i>
-    <h3>Privacy-Sanitised Inference</h3>
-    <p>Infer dictionaries from single data frames or named lists with <code>gen_dict()</code> (reading <code>haven</code>/<code>labelled</code> attributes) and sanitise via <code>sanitise_dict()</code>.</p>
+    <h3>User-Guided PII Sanitisation</h3>
+    <p>Infer dictionaries from single data frames or named lists with <code>gen_dict()</code> (reading <code>haven</code>/<code>labelled</code> attributes), review PII suggestions with <code>suggest_sanitisation()</code>, and mask chosen variables with <code>apply_sanitisation()</code>.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-shuffle wf-card-icon" aria-hidden="true"></i>
@@ -99,8 +99,11 @@ library(wireframe)
 dict <- read_dict("survey.xlsx")
 validate_dict(dict)
 
-# Infer a sanitised dictionary from an existing data frame
-d <- gen_dict(my_linelist, sanitise = TRUE)
+# Infer a dictionary, review PII suggestions, and sanitise selected variables
+d <- gen_dict(my_linelist)
+suggestions <- suggest_sanitisation(d)
+chosen <- suggestions[suggestions$name %in% c("patient_name", "phone"), ]
+d <- apply_sanitisation(d, chosen)
 write_dict(d, "linelist_odk.xlsx", format = "odk")
 
 # Generate synthetic data matching types, bounds, skip logic & constraints

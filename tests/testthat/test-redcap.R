@@ -77,10 +77,12 @@ test_that("REDCap 18-column CSV round-trip, Required y, cross-form logic, and PI
   sim <- gen_data(d, n = 40L, seed = 12L)
   expect_true(all(is.na(sim$preg_weeks[!(sim$sex == "1" & sim$age >= 12)])))
 
-  # sanitise_dict masks Identifier? AND email validation type, AND scrubs ext$redcap_choices_raw
-  ds <- sanitise_dict(d, quiet = TRUE)
+  # suggest/apply sanitisation masks selected Identifier?/validation variables and strips sensitive ext
+  sugg <- suggest_sanitisation(d)
+  expect_true(all(c("full_label", "contact_mail") %in% sugg$name))
+  ds <- apply_sanitisation(d, sugg[sugg$name %in% c("full_label", "contact_mail"), , drop = FALSE])
   aud <- dict_meta(ds)$privacy_audit
-  expect_true(all(c("full_label", "contact_mail") %in% aud$name[grepl("pii", aud$action)]))
+  expect_true(all(c("full_label", "contact_mail") %in% aud$name[aud$action == "sanitised_pii"]))
   expect_true(is.null(ds$ext[[which(ds$name == "full_label")]]$redcap_choices_raw))
   expect_true(is.null(ds$ext[[which(ds$name == "full_label")]]$redcap_field_annotation))
   write_dict(ds, tmp_san, format = "redcap")

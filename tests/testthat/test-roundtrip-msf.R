@@ -40,7 +40,7 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   expect_equal(d_xlsx$name, d$name)
   expect_equal(d_xlsx$type, d$type)
 
-  # Simulation + matchmaker recode + re-infer + sanitise + re-simulate
+  # Simulation + matchmaker recode + re-infer + re-simulate
   sim <- gen_data(d, n = 40L, seed = 42L)
   expect_equal(nrow(sim), 40L)
   expect_equal(ncol(sim), nrow(d))
@@ -58,9 +58,8 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   )
   expect_equal(nrow(fr), 40L)
 
-  d_inf <- suppressMessages(gen_dict(sim, sanitise = TRUE))
+  d_inf <- gen_dict(sim)
   expect_silent(validate_dict(d_inf))
-  expect_true(isTRUE(dict_meta(d_inf)$sanitised))
   sim2 <- gen_data(d_inf, n = 20L, seed = 7L)
   expect_equal(nrow(sim2), 20L)
 })
@@ -134,10 +133,9 @@ test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary",
   )
   expect_true(any(stats::na.omit(as.character(fr$sex)) %in% c("F\u00e9minin", "Masculin")))
 
-  # Re-infer + sanitise + re-simulate
-  d_inf <- suppressMessages(gen_dict(sim, sanitise = TRUE))
+  # Re-infer + re-simulate
+  d_inf <- gen_dict(sim)
   expect_silent(validate_dict(d_inf))
-  expect_true(isTRUE(dict_meta(d_inf)$sanitised))
   sim2 <- suppressWarnings(gen_data(d_inf, n = 20L, seed = 7L))
   expect_true(is.list(sim2))
 })

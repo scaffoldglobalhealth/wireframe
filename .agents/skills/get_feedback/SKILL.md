@@ -45,7 +45,7 @@ python3 .agents/skills/get_feedback/scripts/fetch_feedback.py -m claude -f <file
 Both reviewers evaluate the dossier across four pillars:
 
 1. **Spec & Architecture Fidelity**: adherence to `spec/canonical-schema.md`, `spec/canonical-schema.json`, `spec/expr-dsl.md`, and clean-room MIT licensing.
-2. **Correctness, Edge Cases & Security/Privacy**: bugs, parser/translator edge cases, ODK/tabular round-trip fidelity, `sanitise_dict()` privacy leakage risks, `gen_data()` topological ordering/constraints/RNG handling.
+2. **Correctness, Edge Cases & Security/Privacy**: bugs, parser/translator edge cases, ODK/tabular round-trip fidelity, `suggest_sanitisation()` / `apply_sanitisation()` privacy leakage risks and expression-note fidelity, `gen_data()` topological ordering/constraints/RNG handling.
 3. **Maintainability & Code Quality**: concise idiomatic R/S3 code, lean dependencies, `{dplyr}`/`{matchmaker}`/`{labelled}` interoperability.
 4. **Documentation, Packaging & Test Coverage**: `DESCRIPTION`, `NAMESPACE`, `README.md`, and `tests/testthat/` gaps.
 
