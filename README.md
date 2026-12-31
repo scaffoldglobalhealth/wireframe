@@ -6,9 +6,10 @@ generation for epidemiology and global health workflows.
 `wireframe` reads and writes multiple dictionary formats behind a single
 two-verb facade (`read_dict()` / `write_dict()`), stores them in a canonical
 `tibble` subclass (`<wireframe_dict>`) that works seamlessly with `{dplyr}`,
-`{matchmaker}`, and `{labelled}`, infers privacy-sanitised dictionaries from
-existing data frames (`gen_dict()` / `sanitise_dict()`), and generates
-schema-driven synthetic datasets (`gen_data()`).
+`{matchmaker}`, and `{labelled}`, infers dictionaries from existing data
+frames (`gen_dict()`) with user-guided PII sanitisation (`suggest_sanitisation()`
+/ `apply_sanitisation()`), and generates schema-driven synthetic datasets
+(`gen_data()`).
 
 ## Status
 
@@ -25,15 +26,15 @@ Early development (Phases 0–3):
   - **CSV** (flat) and two-sheet **XLSX** (`variables` / `choices`)
   - **`data-dict.yaml`** (`tidyverse/data-dict` v0.1.0, requires `{yaml}`)
   - **REDCap** (18-column CSV/XLSX, branching logic translation, `Identifier?`
-    sanitisation)
+    metadata)
   - **DHIS2** (metadata JSON & `OptionCodes` XLSX, requires `{jsonlite}` /
     `{readxl}` / `{writexl}`)
   - **WHO Go.Data** (outbreak template JSON with nested `additionalQuestions`,
     requires `{jsonlite}`)
   - **CDISC Define-XML** (1.0/2.0/2.1 / ODM 1.3 XML, requires `{xml2}`)
 - Dictionary inference (`gen_dict()`) from single data frames or named lists of
-  data frames (reading `haven`/`labelled` attributes directly) with privacy
-  sanitisation (`sanitise_dict()`).
+  data frames (reading `haven`/`labelled` attributes directly) with explicit
+  PII sanitisation (`suggest_sanitisation()` / `apply_sanitisation()`).
 - `{labelled}` / `{haven}` metadata application (`apply_labels()`).
 - Layer 1 automatic synthetic data generation (`gen_data()`) across single- and
   multi-table dictionaries with topological skip-logic and constraint
@@ -50,8 +51,11 @@ library(wireframe)
 dict <- read_dict("survey.xlsx", format = "odk")
 validate_dict(dict)
 
-# Infer a sanitised dictionary from an existing data frame
-d <- gen_dict(my_linelist, sanitise = TRUE)
+# Infer a dictionary, review PII suggestions, and sanitise selected variables
+d <- gen_dict(my_linelist)
+suggestions <- suggest_sanitisation(d)
+chosen <- suggestions[suggestions$name %in% c("patient_name", "phone"), ]
+d <- apply_sanitisation(d, chosen)
 write_dict(d, "linelist_odk.xlsx", format = "odk")
 
 # Generate synthetic data matching types, bounds, skip logic & constraints

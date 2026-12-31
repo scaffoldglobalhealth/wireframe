@@ -6,9 +6,9 @@ execute:
 ---
 
 This walkthrough covers the core `wireframe` workflow using only the package's
-base dependencies: inferring a privacy-sanitised dictionary from an existing
-data frame, validating it, generating synthetic data, and reshaping the
-dictionary for downstream tools.
+base dependencies: inferring a dictionary from an existing data frame,
+reviewing and applying PII sanitisation, validating it, generating synthetic
+data, and reshaping the dictionary for downstream tools.
 
 ```{r}
 library(wireframe)
@@ -32,23 +32,30 @@ linelist <- tibble(
 glimpse(linelist)
 ```
 
-## 2. Infer and validate a privacy-sanitised dictionary
+## 2. Infer, validate, and sanitise a dictionary
 
 `gen_dict()` inspects column types, bounds, and categorical levels to produce a
-canonical `<wireframe_dict>` object. Setting `sanitise = TRUE` applies
-`sanitise_dict()` to mask identifier values, suppress rare categories, and
-coarsen numeric bounds.
+canonical `<wireframe_dict>` object. `suggest_sanitisation()` flags candidate
+PII/identifier variables without changing the dictionary, and
+`apply_sanitisation()` masks the variables you select (clearing their options,
+bounds, and sensitive format metadata while keeping names, labels, and
+expressions intact).
 
 ```{r}
-dict <- gen_dict(linelist, id_cols = "case_id", sanitise = TRUE)
+dict <- gen_dict(linelist, id_cols = "case_id")
+suggestions <- suggest_sanitisation(dict)
+suggestions
+
+chosen <- suggestions[suggestions$name == "case_id", ]
+dict <- apply_sanitisation(dict, chosen)
 validate_dict(dict)
 
 dict |>
   select(table, name, type, required, unique, min, max)
 ```
 
-Dictionary-level metadata (including the privacy audit summary) lives in the
-`"meta"` attribute and is accessible via `dict_meta()`:
+Dictionary-level metadata (including the sanitisation audit summary) lives in
+the `"meta"` attribute and is accessible via `dict_meta()`:
 
 ```{r}
 meta <- dict_meta(dict)

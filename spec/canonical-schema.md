@@ -81,7 +81,7 @@ variable table never collides with variable-level `label` / `label_<lang>`.
 | `languages` | `array<string>` | Declared language codes (e.g. `["en", "fr"]`). |
 | `settings` | `object` | Format-level settings (e.g. ODK `settings` sheet). |
 | `relationships` | `array<object>` | Optional PK/FK links between tables (`parent_table`, `parent_key`, `child_table`, `child_key`). |
-| `sanitised` | `boolean` | `true` when all applicable privacy sanitisation checks ran. |
+| `sanitised` | `boolean` | `true` when `apply_sanitisation()` has been applied to at least one variable. |
 | `privacy_audit` | `array<object>` | Non-disclosive summary of sanitisation actions taken per variable. |
 
 Format adapters may store additional round-trip metadata keys in `meta`

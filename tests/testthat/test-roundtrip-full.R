@@ -129,7 +129,7 @@ test_that("full always-on multi-sheet ODK round-trip mirrors complex outbreak an
   expect_silent(validate_dict(d_xlsx))
   expect_equal(d_xlsx$name, d_mort$name)
 
-  # Simulate -> skip logic check -> matchmaker EN->FR -> apply_labels -> gen_dict(sanitise) -> gen_data
+  # Simulate -> skip logic check -> matchmaker EN->FR -> apply_labels -> gen_dict -> gen_data
   sim <- suppressWarnings(gen_data(d_mort, n = 60L, seed = 42L, missing_rate = 0.0))
   expect_true(all(c("main", "r_mem", "r_visit") %in% names(sim)))
   elig <- sim$r_mem$sex == "female" & sim$r_mem$age_years >= 15L & sim$r_mem$age_years <= 49L
@@ -143,9 +143,8 @@ test_that("full always-on multi-sheet ODK round-trip mirrors complex outbreak an
   lbl <- apply_labels(sim, d_mort, lang = "french")
   expect_equal(labelled::var_label(lbl$r_mem$sex), "Sexe")
 
-  d_inf <- suppressMessages(gen_dict(sim, sanitise = TRUE, min_count = 3L))
+  d_inf <- gen_dict(sim)
   expect_silent(validate_dict(d_inf))
-  expect_true(isTRUE(dict_meta(d_inf)$sanitised))
   sim2 <- gen_data(d_inf, n = 20L, seed = 9L)
   expect_true(is.list(sim2))
 })

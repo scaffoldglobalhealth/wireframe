@@ -223,8 +223,8 @@ test_that("data-dict.yaml regression fixes: YAML 1.1 codes, multi-assert parens,
   raw_out <- yaml::read_yaml(tmp_out, eval.expr = FALSE)
   expect_equal(length(raw_out$relationships), 1L)
 
-  # sanitise_dict strips ext$examples from PII rows
-  ds <- sanitise_dict(d_sub, quiet = TRUE)
+  # apply_sanitisation strips ext$examples from selected PII rows
+  ds <- apply_sanitisation(d_sub, "patientid", table = "Patients")
   pid_ext <- ds$ext[[which(ds$table == "Patients" & ds$name == "patientid")]]
   expect_true(is.null(pid_ext$examples))
 })

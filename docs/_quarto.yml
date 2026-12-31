@@ -66,6 +66,8 @@ pkgsite:
         - section: "Infer, sanitise & generate data"
           contents:
             - gen_dict.qmd
+            - suggest_sanitisation.qmd
+            - apply_sanitisation.qmd
             - gen_data.qmd
         - section: "Construct, validate & inspect"
           contents:
