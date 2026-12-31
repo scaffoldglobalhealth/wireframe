@@ -1,4 +1,4 @@
-test_that("gen_dict infers types, bounds, relevance, and labelled metadata", {
+test_that("gen_dict infers types, labels, options, and labelled metadata", {
   df <- tibble::tibble(
     case_id = sprintf("C_%03d", 1:20),
     age = c(1L:19L, NA_integer_),
@@ -23,12 +23,12 @@ test_that("gen_dict infers types, bounds, relevance, and labelled metadata", {
   expect_true(isTRUE(d$unique[d$name == "case_id"]))
   expect_equal(d$type[d$name == "age"], "integer")
   expect_equal(d$label[d$name == "age"], "Patient age")
-  expect_equal(d$min[d$name == "age"], "1")
-  expect_equal(d$max[d$name == "age"], "19")
+  expect_true(is.na(d$min[d$name == "age"]))
+  expect_true(is.na(d$max[d$name == "age"]))
   expect_equal(d$type[d$name == "temp"], "decimal")
   expect_equal(d$type[d$name == "admitted"], "boolean")
   expect_equal(d$type[d$name == "onset"], "date")
-  expect_equal(d$relevant[d$name == "pregnant"], "sex == 'female'")
+  expect_true(is.na(d$relevant[d$name == "pregnant"]))
   expect_equal(d$options[[which(d$name == "ward")]]$option_code, c("B", "A"))
 
   out_opts <- d$options[[which(d$name == "outcome")]]
@@ -61,15 +61,21 @@ test_that("gen_dict clean=TRUE snake-cases names and keeps categorical inference
   expect_equal(d$type[d$name == "hotel_type"], "select_one")
   expect_true(all(c("North", "South", "TinyOne") %in%
     d$options[[which(d$name == "home_district")]]$option_code))
-  expect_true(!is.na(d$min[d$name == "dob"]))
-  expect_true(!is.na(d$max[d$name == "dob"]))
+  expect_true(is.na(d$min[d$name == "dob"]))
+  expect_true(is.na(d$max[d$name == "dob"]))
 
   d_u <- gen_dict(tibble::tibble(all_unique = c("a", "b", "c", "d", "e")))
   expect_equal(d_u$type[d_u$name == "all_unique"], "text")
   expect_true(isTRUE(d_u$unique[d_u$name == "all_unique"]))
 })
 
-test_that("gen_dict has no automatic sanitisation arguments", {
+test_that("gen_dict has no automatic sanitisation or constraint arguments", {
   expect_false("sanitise" %in% names(formals(gen_dict)))
   expect_false("min_count" %in% names(formals(gen_dict)))
+  expect_false("constraints" %in% names(formals(gen_dict)))
+
+  d <- gen_dict(tibble::tibble(age = c(1L, 2L), sex = c("female", "male"), pregnant = c("yes", "no")))
+  expect_true(is.na(d$min[d$name == "age"]))
+  expect_true(is.na(d$max[d$name == "age"]))
+  expect_true(is.na(d$relevant[d$name == "pregnant"]))
 })

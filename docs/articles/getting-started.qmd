@@ -34,7 +34,7 @@ glimpse(linelist)
 
 ## 2. Infer, validate, and sanitise a dictionary
 
-`gen_dict()` inspects column types, bounds, and categorical levels to produce a
+`gen_dict()` inspects column types and categorical levels to produce a
 canonical `<wireframe_dict>` object. `suggest_sanitisation()` flags candidate
 PII/identifier variables without changing the dictionary, and
 `apply_sanitisation()` masks the variables you select (clearing their options,
@@ -48,6 +48,12 @@ suggestions
 
 chosen <- suggestions[suggestions$name == "case_id", ]
 dict <- apply_sanitisation(dict, chosen)
+
+# Suggest bounds, skip logic, and constraints, then apply selected rules
+rules <- suggest_restrictions(dict, x = linelist)
+rules
+chosen_rules <- rules[rules$name == "age_years", ]
+dict <- apply_restrictions(dict, chosen_rules)
 validate_dict(dict)
 
 dict |>

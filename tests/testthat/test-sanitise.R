@@ -101,6 +101,9 @@ test_that("apply_sanitisation masks only selected variables and records audit", 
   )
   d <- gen_dict(df)
   i_name <- which(d$name == "patient_name")
+  i_dob <- which(d$name == "dob")
+  d$min[i_dob] <- "1980-01-15"
+  d$max[i_dob] <- "1990-06-20"
   d$ext[[i_name]] <- list(
     redcap_choices_raw = "1, Alice | 2, Bob",
     redcap_field_annotation = "@HIDDEN",

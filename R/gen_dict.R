@@ -3,7 +3,10 @@
 #' Builds a `<wireframe_dict>` directly from an existing data frame (or a named
 #' list of data frames for multi-table datasets). Reads `label`, `labels`, and
 #' `na_values` attributes directly so `{haven}` and `{labelled}` metadata is
-#' preserved even when those packages are not installed.
+#' preserved even when those packages are not installed. Bounds, `relevant`
+#' skip logic, and `constraint` rules are not inferred automatically; use
+#' [suggest_restrictions()] to review suggestions and [apply_restrictions()] to
+#' add selected rules.
 #'
 #' @param x A data frame, or a named list of data frames (each element becomes
 #'   a distinct `table` value).
@@ -14,9 +17,6 @@
 #' @param clean Logical; if `TRUE`, converts variable names to unique lower
 #'   snake_case (option codes are preserved so they continue to match stored
 #'   data values). Defaults to `FALSE`.
-#' @param constraints Logical; if `TRUE` (default), infers `min`/`max` bounds
-#'   for numeric and date columns and adds basic sex-to-pregnancy `relevant`
-#'   rules in the neutral mini-DSL.
 #' @param path Optional file path; if supplied, the dictionary is written via
 #'   [write_dict()] and returned invisibly.
 #' @param format Optional format passed to [write_dict()] when `path` is given.
@@ -28,7 +28,6 @@ gen_dict <- function(x,
                      max_choices = 20L,
                      id_cols = NULL,
                      clean = FALSE,
-                     constraints = TRUE,
                      path = NULL,
                      format = NULL,
                      ...) {
@@ -55,9 +54,6 @@ gen_dict <- function(x,
     opt_list <- vector("list", length(col_names))
     labels <- character(length(col_names))
     uniques <- rep(NA, length(col_names))
-    mins <- rep(NA_character_, length(col_names))
-    maxs <- rep(NA_character_, length(col_names))
-    relevants <- rep(NA_character_, length(col_names))
 
     for (i in seq_along(col_names)) {
       col <- tbl_df[[i]]
@@ -155,62 +151,6 @@ gen_dict <- function(x,
         types[i] <- "text"
         opt_list[[i]] <- empty_options()
       }
-
-      if (constraints) {
-        if (types[i] %in% c("integer", "decimal")) {
-          vals <- as.numeric(col[!is.na(col) & is.finite(col)])
-          if (!is.null(na_vals)) vals <- vals[!vals %in% na_vals]
-          if (length(vals) > 0L) {
-            if (types[i] == "integer") {
-              lo <- floor(min(vals))
-              hi <- ceiling(max(vals))
-            } else {
-              # Outward rounding preserving precision for tiny (< 1e-3) magnitudes
-              rng_d <- max(vals) - min(vals)
-              if (rng_d > 0 && rng_d < 1e-2) {
-                lo <- min(vals)
-                hi <- max(vals)
-              } else {
-                lo <- floor(min(vals) * 1e4) / 1e4
-                hi <- ceiling(max(vals) * 1e4) / 1e4
-              }
-            }
-            if (lo < hi) {
-              mins[i] <- format(lo, digits = 15L, scientific = FALSE, trim = TRUE)
-              maxs[i] <- format(hi, digits = 15L, scientific = FALSE, trim = TRUE)
-            }
-          }
-        } else if (types[i] == "date") {
-          vals <- col[!is.na(col)]
-          if (length(vals) > 0L && min(vals) < max(vals)) {
-            mins[i] <- format(min(vals), "%Y-%m-%d")
-            maxs[i] <- format(max(vals), "%Y-%m-%d")
-          }
-        } else if (types[i] == "datetime") {
-          vals <- col[!is.na(col)]
-          if (length(vals) > 0L && min(vals) < max(vals)) {
-            mins[i] <- format(min(vals), "%Y-%m-%dT%H:%M:%S")
-            maxs[i] <- format(max(vals), "%Y-%m-%dT%H:%M:%S")
-          }
-        }
-      }
-    }
-
-    # Basic heuristic: sex -> pregnancy relevant condition (neutral mini-DSL)
-    if (constraints) {
-      sex_idx <- match_sex_col(col_names)
-      if (!is.na(sex_idx) && types[sex_idx] == "select_one" &&
-          grepl("^[A-Za-z_][A-Za-z0-9_.]*$", col_names[sex_idx])) {
-        fem_val <- match_female_val(opt_list[[sex_idx]])
-        if (!is.null(fem_val)) {
-          preg_idx <- which(is_preg_col(col_names))
-          for (idx in preg_idx) {
-            if (idx != sex_idx) {
-              relevants[idx] <- sprintf("%s == %s", col_names[sex_idx], format_lit_dsl(fem_val))
-            }
-          }
-        }
-      }
     }
 
     rows[[tbl_nm]] <- tibble::tibble(
@@ -220,10 +160,7 @@ gen_dict <- function(x,
       label = labels,
       choice_list = choice_lists,
       options = opt_list,
-      unique = uniques,
-      min = mins,
-      max = maxs,
-      relevant = relevants
+      unique = uniques
     )
   }
 
@@ -240,28 +177,4 @@ gen_dict <- function(x,
     return(invisible(dict))
   }
   dict
-}
-
-match_sex_col <- function(col_names) {
-  pats <- c("^sex$", "^gender$", "^sexe$", "^genre$", "sex_at_birth")
-  for (p in pats) {
-    m <- grep(p, col_names, ignore.case = TRUE)
-    if (length(m) > 0L) return(m[1L])
-  }
-  NA_integer_
-}
-
-match_female_val <- function(opt_df) {
-  if (is.null(opt_df) || nrow(opt_df) == 0L) return(NULL)
-  f_vals <- c("female", "f", "femme", "fem", "mujer")
-  idx <- which(tolower(opt_df$option_code) %in% f_vals)
-  if (length(idx) > 0L) return(opt_df$option_code[idx[1L]])
-  idx_lbl <- which(tolower(opt_df$option_label) %in% f_vals)
-  if (length(idx_lbl) > 0L) return(opt_df$option_code[idx_lbl[1L]])
-  NULL
-}
-
-is_preg_col <- function(col_names) {
-  pat <- "preg|trimester|gravid|parity|^lmp$|postpartum|lactating|breastfeed"
-  grepl(pat, col_names, ignore.case = TRUE)
 }
