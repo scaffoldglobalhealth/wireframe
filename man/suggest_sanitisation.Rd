@@ -2,40 +2,39 @@
 % Please edit documentation in R/sanitise.R
 \name{suggest_sanitisation}
 \alias{suggest_sanitisation}
-\title{Suggest PII/identifier variables that may need sanitisation}
+\title{Suggest variables that may need sanitising}
 \usage{
 suggest_sanitisation(dict, terms = NULL)
 }
 \arguments{
 \item{dict}{A \code{<wireframe_dict>} object.}
 
-\item{terms}{Optional character vector of variable-name terms to use instead
-of the built-in defaults. Terms are normalised to lower snake_case and
-matched token-bounded and case-insensitively against normalised variable
-names. When supplied, these replace the default name terms; metadata
-heuristics still run. Default terms are: \code{id}, \code{hhid},
-\code{mrn}, \code{ssn}, \code{name}, \code{firstname},
-\code{lastname}, \code{surname}, \code{dob},
-\code{birth}, \code{birthdate}, \code{phone}, \code{tel},
-\code{email}, \code{address}, \code{village}, \code{facility},
-\code{clinic}, \code{hospital}, \code{postcode}, \code{zipcode},
-\code{passport}, \code{gps}, \code{coord}, \code{lat}, \code{lon},
-\code{latitude}, \code{longitude}, \code{note}, \code{comment},
-\code{remarks}, \code{free_text}.}
+\item{terms}{Optional character vector of name terms to look for instead of
+the built-in list. Terms are matched case-insensitively against normalised
+variable names (lower snake_case, as whole words or separated by
+underscores). Supplying \code{terms} replaces the default name terms, but checks
+based on metadata still run. The default terms are: \code{id}, \code{hhid}, \code{mrn}, \code{ssn},
+\code{name}, \code{firstname}, \code{lastname}, \code{surname}, \code{dob}, \code{birth}, \code{birthdate},
+\code{phone}, \code{tel}, \code{email}, \code{address}, \code{village}, \code{facility}, \code{clinic},
+\code{hospital}, \code{postcode}, \code{zipcode}, \code{passport}, \code{gps}, \code{coord}, \code{lat},
+\code{lon}, \code{latitude}, \code{longitude}, \code{note}, \code{comment}, \code{remarks}, \code{free_text}.}
 }
 \value{
-A tibble with columns \code{id} (sequential integer), \code{table},
-  \code{name}, \code{reason} (matched heuristics), and \code{note}
-  (expressions referencing the variable, or \code{NA_character_} when
-  unused). Each note entry is formatted as
-  \code{<table>.<name> (relevant)}, \code{(constraint)},
-  \code{(raw_relevant)}, or \code{(raw_constraint)}, joined with
-  \code{", "}.
+A tibble with one row per suggested variable and columns \code{id}
+(sequential integer), \code{table}, \code{name}, \code{reason} (why it was suggested),
+and \code{note} (expressions that refer to the variable, or \code{NA_character_}
+when none). Each entry in \code{note} is formatted as
+\code{<table>.<name> (relevant)}, \code{(constraint)}, \code{(raw_relevant)}, or
+\code{(raw_constraint)}, separated by \code{", "}.
 }
 \description{
-Inspects a \code{<wireframe_dict>} for variables that look like identifiers or
-personally identifiable information (PII) whose contents should not be
-shared in a dictionary or synthetic dataset. This function is read-only:
-it returns suggestions for the user to review and filter before calling
-\code{apply_sanitisation()}.
+Finds variables in a \code{<wireframe_dict>} that look like identifiers or may
+contain identifiable information, which should not be shared in a
+dictionary or synthetic dataset. This function only suggests candidates; it
+does not change the dictionary. Review the result, then pass the rows you
+want to \code{\link[=apply_sanitisation]{apply_sanitisation()}}.
+}
+\details{
+Reasons for a suggestion include \code{unique} variables, identifier metadata
+from REDCap or DHIS2, \code{geopoint} variables, and matches to common name terms.
 }

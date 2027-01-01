@@ -1,17 +1,7 @@
-#' Construct a canonical `wireframe_dict` object
-#'
-#' Builds a `<wireframe_dict>` S3 object subclassing [tibble::tibble()] with
-#' all canonical columns normalised and table-level metadata stored in the
-#' `"meta"` attribute.
-#'
-#' @param x A data frame or tibble containing at least variable definitions
-#'   (missing canonical columns are added with typed defaults).
-#' @param meta Optional named list of table-level metadata (`title`, `id`,
-#'   `version`, `source_format`, `languages`, `settings`, `relationships`).
-#'
-#' @return A `<wireframe_dict>` object (subclass of `tbl_df`).
+# Internal constructor: builds a <wireframe_dict> from a data frame and
+# fills in missing core columns and default metadata.
 #' @importFrom tibble as_tibble new_tibble tibble
-#' @export
+#' @noRd
 new_wireframe_dict <- function(x = tibble::tibble(), meta = list()) {
   if (!is.data.frame(x)) {
     stop("`x` must be a data frame or tibble.", call. = FALSE)
@@ -79,38 +69,22 @@ new_wireframe_dict <- function(x = tibble::tibble(), meta = list()) {
   tibble::new_tibble(df, meta = meta_out, class = "wireframe_dict")
 }
 
-#' Test whether an object is a `wireframe_dict`
+#' Get metadata from a \code{<wireframe_dict>}
 #'
-#' @param x Object to test.
-#' @return Logical scalar.
-#' @export
-is_wireframe_dict <- function(x) {
-  inherits(x, "wireframe_dict")
-}
-
-#' Access metadata stored on a `wireframe_dict`
+#' Returns the dictionary-level metadata stored on a \code{<wireframe_dict>} object,
+#' such as `title`, `id`, language codes, `source_format`, `relationships`,
+#' `sanitised`, and `privacy_audit`.
 #'
-#' @param x A `<wireframe_dict>` object.
-#' @return A named list of dictionary-level metadata.
+#' @param x A \code{<wireframe_dict>} object.
+#' @return A named list of metadata. Returns an empty list if there is no
+#'   metadata.
 #' @export
 dict_meta <- function(x) {
   attr(x, "meta", exact = TRUE) %||% list()
 }
 
-#' Validate a canonical `wireframe_dict`
-#'
-#' Checks required canonical columns, non-empty variable names, uniqueness of
-#' `(table, name)`, valid `type` values, nested `options` structure, `min`/`max`
-#' ordering, and mini-DSL syntax of `relevant` and `constraint`.
-#'
-#' @param dict A `<wireframe_dict>` object.
-#' @param error Logical; if `TRUE` (default) throws an error on validation
-#'   failure and returns `dict` invisibly when valid. If `FALSE`, returns a
-#'   list with elements `valid` (`logical`) and `errors` (`character`).
-#'
-#' @return Invisibly `dict` when `error = TRUE`, or `list(valid, errors)` when
-#'   `error = FALSE`.
-#' @export
+# Internal validator: checks required columns, variable names, types, options,
+# bounds, and expression syntax.
 validate_dict <- function(dict, error = TRUE) {
   errs <- character()
 
@@ -333,22 +307,22 @@ validate_dict <- function(dict, error = TRUE) {
   if (error) invisible(dict) else list(valid = TRUE, errors = character())
 }
 
-#' Flatten or split a `wireframe_dict`
+#' Flatten or split a \code{<wireframe_dict>}
 #'
-#' `as_flat()` unnests the `options` list-column into a flat tibble ready for
-#' [matchmaker::match_df()] (both code-to-label recoding and multilingual value
-#' translation via `option_label_<lang>`). `as_split()` returns separate
-#' `variables` and `choices` tibbles suitable for spreadsheet review.
+#' `as_flat()` expands the nested `options` column so there is one row per
+#' variable-option pair. This is the format expected by
+#' [matchmaker::match_df()] for recoding or translating values. `as_split()`
+#' separates the dictionary into a `variables` tibble and a `choices` tibble.
 #'
-#' @param dict A `<wireframe_dict>` object.
-#' @param keep_empty Logical; if `FALSE` (default) only variables with at least
-#'   one option appear in `as_flat()` output (ideal for `{matchmaker}`). Set to
-#'   `TRUE` to keep non-categorical variables (used by CSV export).
-#' @param include_ext Logical; whether to drop (`FALSE`, default) or retain
-#'   (`TRUE`) the `ext` list-column in `as_flat()`.
+#' @param dict A \code{<wireframe_dict>} object.
+#' @param keep_empty Logical; if `FALSE` (default), `as_flat()` drops variables
+#'   that have no options (useful for `{matchmaker}`). Set to `TRUE` to keep
+#'   them (for example, for CSV export).
+#' @param include_ext Logical; if `TRUE`, keep the `ext` list-column in
+#'   `as_flat()`. Defaults to `FALSE`.
 #'
-#' @return For `as_flat()`, a tibble with one row per variable-option pair. For
-#'   `as_split()`, a named list with elements `variables` and `choices`.
+#' @return `as_flat()` returns a tibble with one row per variable-option pair.
+#'   `as_split()` returns a named list with elements `variables` and `choices`.
 #' @importFrom dplyr bind_rows
 #' @importFrom tibble as_tibble tibble
 #' @export
@@ -444,18 +418,18 @@ restore_dict <- function(data, template) {
   }
 }
 
-#' Preserve `wireframe_dict` class across `dplyr` and `[` operations
-#'
-#' @param data Reconstructed tibble from `dplyr`.
-#' @param template Original `<wireframe_dict>`.
-#' @return A `<wireframe_dict>` when all core columns remain, otherwise a plain
-#'   tibble.
+# Internal S3 method: keep the wireframe_dict class and metadata across dplyr
+# operations when all core columns are still present.
+#' @noRd
 #' @importFrom dplyr dplyr_reconstruct
 #' @export
 dplyr_reconstruct.wireframe_dict <- function(data, template) {
   restore_dict(data, template)
 }
 
+# Internal S3 method: keep the wireframe_dict class and metadata across `[`
+# subsetting when all core columns are still present.
+#' @noRd
 #' @export
 `[.wireframe_dict` <- function(x, i, j, drop = FALSE) {
   restore_dict(NextMethod("["), x)

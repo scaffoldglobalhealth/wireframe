@@ -205,25 +205,24 @@ combine_rule_and <- function(parts) {
 
 #' Apply restriction rules to a dictionary
 #'
-#' Writes user-selected rules (from \code{suggest_restrictions()} or a
-#' manually constructed data frame) into a \code{<wireframe_dict>}. Rules must
-#' contain \code{table}, \code{name}, \code{restriction_type}, and
-#' \code{value}; optional columns are \code{reason} and
-#' \code{constraint_message}. Validation errors identify the offending row and
-#' reason. Existing \code{constraint}/\code{relevant} values are combined with
-#' \code{and}; a single warning lists all appended existing expressions.
-#' Existing \code{min}/\code{max} values are overwritten. When selected
-#' constraint rows supply \code{constraint_message}, unique non-NA messages are
-#' joined with \code{"; "} and replace the existing message; if none are
-#' supplied the existing message is left unchanged. Extra columns (such as
-#' \code{id}/\code{note} from \code{suggest_restrictions()}) are ignored.
+#' Adds selected validation and skip-logic rules to a \code{<wireframe_dict>}.
+#' `rules` is usually a filtered result from [suggest_restrictions()], or a
+#' data frame you build yourself.
+#'
+#' For `relevant` and `constraint`, a new expression is combined with any
+#' existing expression using `and`, and one warning lists all existing
+#' expressions that were extended. For `min` and `max`, the new value replaces
+#' the existing bound. For `constraint`, non-empty `constraint_message` values
+#' are joined with `"; "` and replace the existing message; if none are
+#' supplied, the existing message is unchanged. Extra columns (such as `id` and
+#' `note` from [suggest_restrictions()]) are ignored. Invalid rules give an
+#' error that names the row and the problem.
 #'
 #' @param dict A \code{<wireframe_dict>} object.
-#' @param rules A data frame of rules with required columns \code{table},
-#'   \code{name}, \code{restriction_type} (\code{"relevant"},
-#'   \code{"constraint"}, \code{"min"}, \code{"max"}), and \code{value};
-#'   optional \code{reason} and \code{constraint_message} (only allowed on
-#'   \code{constraint} rows).
+#' @param rules A data frame of rules with required columns `table`, `name`,
+#'   `restriction_type` (`"relevant"`, `"constraint"`, `"min"`, or `"max"`),
+#'   and `value`; optional `reason` and `constraint_message` (only used on
+#'   `constraint` rows).
 #'
 #' @return The updated \code{<wireframe_dict>}.
 #' @export
@@ -597,43 +596,46 @@ build_default_restriction_rules <- function(dict, x = NULL) {
 
 #' Suggest restriction rules for a dictionary
 #'
-#' Returns reviewable, numbered suggestions for \code{relevant},
-#' \code{constraint}, \code{min}, and \code{max} rules after
-#' \code{gen_dict()}. Built-in defaults include observed bounds from
-#' \code{x}, age bounds (0-120), month bounds (0-12), sex-to-pregnancy
-#' relevance, date-pair ordering (admission/discharge and birth/death), and
-#' yes/no follow-up relevance. Supplying \code{rules} replaces the built-in
-#' heuristics with user-provided rules and ignores \code{x}. For observed
-#' bounds, a data-frame \code{x} is matched to \code{"main"} (or the first
-#' dictionary table); a named list is matched by table name. Missing
-#' tables/columns, single unique values, and source columns whose class does not
-#' match the dictionary type are skipped. Suggestions are emitted in rule
-#' category order (observed bounds, fixed bounds, sex-pregnancy, date pairs,
-#' yes/no follow-up), then dictionary row order within each category, with
-#' duplicates removed.
+#' Suggests possible `relevant`, `constraint`, `min`, and `max` rules for a
+#' \code{<wireframe_dict>}, usually after [gen_dict()]. Returns a tibble you
+#' can review, filter, and pass to [apply_restrictions()].
 #'
-#' The shared rule dataframe requires columns \code{table}, \code{name},
-#' \code{restriction_type} (\code{"relevant"}, \code{"constraint"},
-#' \code{"min"}, \code{"max"}), and \code{value}; optional columns are
-#' \code{reason} (defaults to \code{"user-supplied"} for user rules) and
-#' \code{constraint_message} (only allowed on \code{constraint} rows).
-#' User-supplied rules are validated and errors identify the offending row
-#' and reason.
+#' The built-in suggestions include:
+#'
+#' - `min` and `max` bounds observed in `x`
+#' - age bounds (0-120) and month bounds (0-12)
+#' - `relevant` rules linking sex to pregnancy questions
+#' - date-order rules for admission/discharge and birth/death pairs
+#' - `relevant` rules for yes/no follow-up questions
+#'
+#' Supplying `rules` replaces the built-in suggestions with your own rules and
+#' ignores `x`. For observed bounds, a data frame `x` is matched to the
+#' `"main"` table (or the first table in the dictionary), and a named list is
+#' matched by table name. Suggestions are skipped when a table or column is
+#' missing, when a column has only one unique value, or when the column type
+#' does not match the dictionary type. Suggestions are returned in category
+#' order (observed bounds, fixed bounds, sex-pregnancy, date pairs, yes/no
+#' follow-up), then dictionary row order within each category, with duplicates
+#' removed.
+#'
+#' User-supplied rules must have columns `table`, `name`, `restriction_type`
+#' (`"relevant"`, `"constraint"`, `"min"`, or `"max"`), and `value`. Optional
+#' columns are `reason` (defaults to `"user-supplied"` for user rules) and
+#' `constraint_message` (only used on `constraint` rows). Invalid rules give an
+#' error that names the row and the problem.
 #'
 #' @param dict A \code{<wireframe_dict>} object.
 #' @param x Optional source data frame or named list of data frames used to
-#'   derive observed \code{min}/\code{max} bounds. Ignored when \code{rules}
-#'   is supplied.
-#' @param rules Optional rule data frame with required columns \code{table},
-#'   \code{name}, \code{restriction_type}, \code{value}, and optional
-#'   \code{reason}, \code{constraint_message}. When supplied, replaces
-#'   built-in heuristics.
+#'   suggest `min` and `max` bounds from the observed values. Ignored when
+#'   `rules` is supplied.
+#' @param rules Optional data frame of rules to use instead of the built-in
+#'   suggestions. Must have columns `table`, `name`, `restriction_type`, and
+#'   `value`; optional `reason` and `constraint_message`.
 #'
-#' @return A tibble with columns \code{id} (sequential integer), \code{table},
-#'   \code{name}, \code{restriction_type}, \code{value}, \code{reason},
-#'   \code{note} (existing target values formatted as
-#'   \code{"Existing <restriction_type>: <value>"}, or \code{NA_character_}),
-#'   and \code{constraint_message}.
+#' @return A tibble with columns `id` (sequential integer), `table`, `name`,
+#'   `restriction_type`, `value`, `reason`, `note` (any existing value for the
+#'   same rule, formatted as `"Existing <restriction_type>: <value>"`, or
+#'   `NA_character_`), and `constraint_message`.
 #' @export
 suggest_restrictions <- function(dict, x = NULL, rules = NULL) {
   validate_dict(dict, error = TRUE)

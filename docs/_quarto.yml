@@ -12,7 +12,7 @@ project:
 
 website:
   title: "wireframe"
-  description: "Multi-Format Data Dictionaries and Schema-Driven Synthetic Data"
+  description: "Multi-Format Data Dictionaries and Synthetic Data"
   site-url: "https://scaffoldglobalhealth.github.io/wireframe"
   repo-url: "https://github.com/scaffoldglobalhealth/wireframe"
   repo-actions: [edit, issue]
@@ -30,9 +30,9 @@ website:
         href: reference/index.qmd
       - text: "Specifications"
         menu:
-          - text: "Canonical Schema"
+          - text: "Data Dictionary Schema"
             href: spec/canonical-schema.qmd
-          - text: "Expression Mini-DSL"
+          - text: "Expression Syntax"
             href: spec/expr-dsl.qmd
       - icon: github
         href: https://github.com/scaffoldglobalhealth/wireframe
@@ -60,24 +60,21 @@ pkgsite:
     index:
       file: index.qmd
       contents:
-        - section: "Read & write dictionaries"
+        - section: "Read & write"
           contents:
             - read_dict.qmd
-        - section: "Infer, sanitise & generate data"
+        - section: "Inspect, Transform & label"
+          contents:
+            - dict_meta.qmd
+            - as_flat.qmd
+            - apply_labels.qmd
+        - section: "Generate dictionaries"
           contents:
             - gen_dict.qmd
             - suggest_sanitisation.qmd
             - apply_sanitisation.qmd
             - suggest_restrictions.qmd
             - apply_restrictions.qmd
+        - section: "Generate data"
+          contents:
             - gen_data.qmd
-        - section: "Construct, validate & inspect"
-          contents:
-            - new_wireframe_dict.qmd
-            - validate_dict.qmd
-            - is_wireframe_dict.qmd
-        - section: "Transform & label"
-          contents:
-            - as_flat.qmd
-            - apply_labels.qmd
-            - dplyr_reconstruct.wireframe_dict.qmd

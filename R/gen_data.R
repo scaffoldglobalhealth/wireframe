@@ -1,28 +1,26 @@
-#' Generate schema-driven synthetic data from a `wireframe_dict`
+#' Generate synthetic data from a \code{<wireframe_dict>}
 #'
-#' Automatically simulates synthetic data conforming to a canonical
-#' `<wireframe_dict>` without hardcoded variable names. Honours data types,
-#' choice sets (excluding `is_missing` sentinel options), `min`/`max` bounds
-#' (including one-sided and degenerate bounds), `required`/`unique` flags,
-#' `relevant` skip logic, cross-column `constraint` rules (via the neutral
-#' mini-DSL), baseline missingness, and multi-table foreign-key relationships.
+#' Creates synthetic data for one or more tables from a dictionary. Values
+#' follow each variable's type, allowed options (excluding options marked
+#' `is_missing`), `min`/`max` bounds, `required` and `unique` flags, `relevant`
+#' skip logic, `constraint` rules, missingness, and links between tables
+#' (`meta$relationships`).
 #'
-#' @param dict A `<wireframe_dict>` object.
-#' @param n Integer; number of rows to generate per table. Default `300L`.
-#' @param assoc Optional companion associations / generation spec (reserved for
-#'   Layer 2 Phase 4; must be `NULL` in this release).
-#' @param seed Optional integer random seed. The caller's RNG state is restored
-#'   on exit.
-#' @param lang Optional language code (e.g. `"en"`, `"fr"`). When supplied and
-#'   `labelled = FALSE`, categorical columns emit `option_label_<lang>` values
-#'   instead of raw `option_code` values.
-#' @param missing_rate Numeric scalar in `[0, 1)` giving baseline missingness
-#'   for non-required, non-unique columns. Default `0.05`.
-#' @param labelled Logical; if `TRUE`, emits raw codes and attaches variable and
-#'   value label attributes via [apply_labels()]. Default `FALSE`.
+#' @param dict A \code{<wireframe_dict>} object.
+#' @param n Integer; number of rows to generate for each table. Default `300L`.
+#' @param assoc Reserved for future use; must be `NULL`.
+#' @param seed Optional integer random seed. The random number generator state
+#'   is restored when the function finishes.
+#' @param lang Optional language code (for example `"en"` or `"fr"`). When
+#'   supplied and `labelled = FALSE`, categorical columns use the
+#'   \code{option_label_<lang>} text instead of the raw `option_code` values.
+#' @param missing_rate Numeric between 0 and 1; baseline share of missing
+#'   values for columns that are not required or unique. Default `0.05`.
+#' @param labelled Logical; if `TRUE`, return raw codes and add variable and
+#'   value labels with [apply_labels()]. Default `FALSE`.
 #'
-#' @return A `tibble` for single-table dictionaries, or a named list of
-#'   `tibble`s (one per `table`) for multi-table dictionaries.
+#' @return A tibble for a single-table dictionary, or a named list of tibbles
+#'   (one per table) for a multi-table dictionary.
 #' @export
 gen_data <- function(dict,
                      n = 300L,

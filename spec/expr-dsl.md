@@ -1,10 +1,10 @@
-# wireframe Expression Mini-DSL (v0.1.0)
+# wireframe Expression Syntax (v0.1.0)
 
-A small, language-neutral boolean expression syntax for `relevant` skip logic
-and `constraint` rules shared identically across R, Python, and Julia.
+A small boolean expression syntax shared across R, Python, and Julia for
+`relevant` skip logic and `constraint` rules.
 
 Simple numeric/date range bounds belong in the `min` and `max` columns rather
-than in `constraint`. Use the mini-DSL for conditional skip logic and
+than in `constraint`. Use this syntax for conditional skip logic and
 cross-column constraints.
 
 ## Grammar (EBNF)
@@ -37,8 +37,9 @@ literal  := STRING | NUMBER | "true" | "false"
 - **Missing values (`NA` / `None` / `missing`):**
   - Comparisons with `NA` propagate `NA` (except `is_na(col)`, which returns
     `true` for `NA` or empty string `""` and `false` otherwise).
-  - For skip logic evaluation (`na_false = TRUE`), final `NA` results are
-    coerced to `false` (field is not relevant / skipped).
+- **Skip logic:**
+  - When skip logic is evaluated, final `NA` results are treated as `false`
+    (the field is not relevant / skipped).
 - **Dates & datetimes:**
   - ISO-8601 string literals (`'2025-01-31'`) compared against date/datetime
     columns are parsed to dates/timestamps before comparison.
@@ -58,7 +59,7 @@ contains(symptoms, 'fever') and not is_na(onset_date)
 
 ## Format Translation Mapping
 
-| Mini-DSL | ODK XPath | REDCap (planned) | `data-dict.yaml` (planned) |
+| Expression syntax | ODK XPath | REDCap (planned) | `data-dict.yaml` (planned) |
 | :--- | :--- | :--- | :--- |
 | `sex == 'female'` | `${sex} = 'female'` | `[sex] = 'female'` | `sex == 'female'` |
 | `a != b` | `${a} != ${b}` | `[a] <> [b]` | `a != b` |
@@ -70,5 +71,6 @@ contains(symptoms, 'fever') and not is_na(onset_date)
 | `is_na(x)` | `${x} = ''` | `[x] = ''` | `x is null` |
 
 Expressions outside this grammar (e.g. ODK `regex()`, `indexed-repeat()`,
-`coalesce()`) are preserved raw in `ext$raw_relevant` / `ext$raw_constraint`
-for lossless round-tripping and skipped with a warning during simulation.
+`coalesce()`) are kept unchanged in `ext$raw_relevant` / `ext$raw_constraint`
+so they can be written back later. They are skipped with a warning during
+simulation.

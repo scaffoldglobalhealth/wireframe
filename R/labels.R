@@ -1,15 +1,20 @@
-#' Apply variable and value labels from a `wireframe_dict`
+#' Add variable and value labels from a dictionary
 #'
-#' Sets standard `"label"`, `"labels"`, and `"na_values"` attributes
-#' (compatible with `{labelled}` and `{haven}`) on columns of a data frame or
-#' named list of data frames, selecting `label_<lang>` / `option_label_<lang>`
-#' when `lang` is provided and falling back to primary `label` / `option_label`.
+#' Adds `"label"`, `"labels"`, and `"na_values"` attributes to columns of a
+#' data frame or named list of data frames. The attributes are compatible with
+#' `{labelled}` and `{haven}`. When `lang` is supplied, \code{label_<lang>} and
+#' \code{option_label_<lang>} are used when available; otherwise the main `label`
+#' and `option_label` columns are used.
+#'
+#' For a single data frame, labels are taken from the `"main"` table, or from
+#' the first table if there is no `"main"` table. For a named list, each data
+#' frame is matched to the table with the same name.
 #'
 #' @param x A data frame or named list of data frames.
-#' @param dict A `<wireframe_dict>` object.
-#' @param lang Optional language code (e.g. `"en"`, `"fr"`).
+#' @param dict A \code{<wireframe_dict>} object.
+#' @param lang Optional language code (for example `"en"` or `"fr"`).
 #'
-#' @return `x` with variable and value label attributes applied.
+#' @return `x` with variable and value label attributes added.
 #' @export
 apply_labels <- function(x, dict, lang = NULL) {
   validate_dict(dict, error = TRUE)

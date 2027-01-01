@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/scaffoldglobalhealth/wireframe/spec/canonical-schema.json",
-  "title": "wireframe Canonical Data Dictionary",
+  "title": "wireframe Data Dictionary",
   "type": "object",
   "required": ["variables"],
   "properties": {

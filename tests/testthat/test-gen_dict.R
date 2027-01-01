@@ -16,7 +16,7 @@ test_that("gen_dict infers types, labels, options, and labelled metadata", {
   attr(df$outcome, "na_values") <- 9L
 
   d <- gen_dict(df, id_cols = "case_id")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_silent(validate_dict(d))
 
   expect_equal(d$type[d$name == "case_id"], "text")

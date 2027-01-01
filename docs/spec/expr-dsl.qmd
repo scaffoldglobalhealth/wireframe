@@ -1,6 +1,6 @@
 ---
-title: "Expression Mini-DSL (v0.1.0)"
-subtitle: "Language-neutral skip-logic and constraint grammar"
+title: "Expression Syntax (v0.1.0)"
+subtitle: "Shared syntax for skip logic and constraint rules"
 ---
 
 {{< include _expr-dsl.md >}}

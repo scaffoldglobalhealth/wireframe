@@ -9,26 +9,26 @@ apply_restrictions(dict, rules)
 \arguments{
 \item{dict}{A \code{<wireframe_dict>} object.}
 
-\item{rules}{A data frame of rules with required columns \code{table},
-\code{name}, \code{restriction_type} (\code{"relevant"},
-\code{"constraint"}, \code{"min"}, \code{"max"}), and \code{value};
-optional \code{reason} and \code{constraint_message} (only allowed on
+\item{rules}{A data frame of rules with required columns \code{table}, \code{name},
+\code{restriction_type} (\code{"relevant"}, \code{"constraint"}, \code{"min"}, or \code{"max"}),
+and \code{value}; optional \code{reason} and \code{constraint_message} (only used on
 \code{constraint} rows).}
 }
 \value{
 The updated \code{<wireframe_dict>}.
 }
 \description{
-Writes user-selected rules (from \code{suggest_restrictions()} or a
-manually constructed data frame) into a \code{<wireframe_dict>}. Rules must
-contain \code{table}, \code{name}, \code{restriction_type}, and
-\code{value}; optional columns are \code{reason} and
-\code{constraint_message}. Validation errors identify the offending row and
-reason. Existing \code{constraint}/\code{relevant} values are combined with
-\code{and}; a single warning lists all appended existing expressions.
-Existing \code{min}/\code{max} values are overwritten. When selected
-constraint rows supply \code{constraint_message}, unique non-NA messages are
-joined with \code{"; "} and replace the existing message; if none are
-supplied the existing message is left unchanged. Extra columns (such as
-\code{id}/\code{note} from \code{suggest_restrictions()}) are ignored.
+Adds selected validation and skip-logic rules to a \code{<wireframe_dict>}.
+\code{rules} is usually a filtered result from \code{\link[=suggest_restrictions]{suggest_restrictions()}}, or a
+data frame you build yourself.
+}
+\details{
+For \code{relevant} and \code{constraint}, a new expression is combined with any
+existing expression using \code{and}, and one warning lists all existing
+expressions that were extended. For \code{min} and \code{max}, the new value replaces
+the existing bound. For \code{constraint}, non-empty \code{constraint_message} values
+are joined with \code{"; "} and replace the existing message; if none are
+supplied, the existing message is unchanged. Extra columns (such as \code{id} and
+\code{note} from \code{\link[=suggest_restrictions]{suggest_restrictions()}}) are ignored. Invalid rules give an
+error that names the row and the problem.
 }

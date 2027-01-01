@@ -5,10 +5,10 @@ execute:
   message: false
 ---
 
-This walkthrough covers the core `wireframe` workflow using only the package's
-base dependencies: inferring a dictionary from an existing data frame,
-reviewing and applying PII sanitisation, validating it, generating synthetic
-data, and reshaping the dictionary for downstream tools.
+This walkthrough covers the core `wireframe` workflow: creating a dictionary
+from an existing data frame, reviewing and applying sanitisation of
+identifiable information and rule suggestions, generating synthetic data, and
+reshaping the dictionary for downstream tools.
 
 ```{r}
 library(wireframe)
@@ -32,14 +32,16 @@ linelist <- tibble(
 glimpse(linelist)
 ```
 
-## 2. Infer, validate, and sanitise a dictionary
+## 2. Create, sanitise, and add rules to a dictionary
 
-`gen_dict()` inspects column types and categorical levels to produce a
-canonical `<wireframe_dict>` object. `suggest_sanitisation()` flags candidate
-PII/identifier variables without changing the dictionary, and
-`apply_sanitisation()` masks the variables you select (clearing their options,
-bounds, and sensitive format metadata while keeping names, labels, and
-expressions intact).
+`gen_dict()` looks at column types and categorical values to create a
+standardised `<wireframe_dict>` object. `suggest_sanitisation()` suggests
+variables that may contain identifiers or identifiable information without
+changing the dictionary, and `apply_sanitisation()` sanitises the variables you
+select (removing their options, bounds, and sensitive format metadata while
+keeping names, labels, and expressions unchanged). `suggest_restrictions()`
+suggests bounds, skip logic, and constraints, and `apply_restrictions()` adds
+the rules you choose.
 
 ```{r}
 dict <- gen_dict(linelist, id_cols = "case_id")
@@ -54,7 +56,6 @@ rules <- suggest_restrictions(dict, x = linelist)
 rules
 chosen_rules <- rules[rules$name == "age_years", ]
 dict <- apply_restrictions(dict, chosen_rules)
-validate_dict(dict)
 
 dict |>
   select(table, name, type, required, unique, min, max)
@@ -70,8 +71,8 @@ str(meta[c("source_format", "sanitised")])
 
 ## 3. Generate synthetic data
 
-`gen_data()` produces a schema-driven synthetic dataset matching the
-dictionary's types, bounds, uniqueness constraints, and skip logic:
+`gen_data()` produces a synthetic dataset matching the dictionary's types,
+bounds, uniqueness restrictions, and skip logic:
 
 ```{r}
 sim <- gen_data(dict, n = 50, seed = 42)
@@ -80,8 +81,8 @@ glimpse(sim)
 
 ## 4. Reshape and preserve class with `dplyr`
 
-Use `as_flat()` to unnest the `options` list-column into a flat tibble (ready
-for `{matchmaker}` recoding or translation), or `as_split()` to separate
+Use `as_flat()` to flatten the nested `options` column into a plain tibble
+(ready for `{matchmaker}` recoding or translation), or `as_split()` to separate
 `variables` and `choices`:
 
 ```{r}
@@ -101,14 +102,14 @@ remain:
 cat_dict <- dict |>
   filter(type == "select_one")
 
-is_wireframe_dict(cat_dict)
+inherits(cat_dict, "wireframe_dict")
 ```
 
 ## 5. Format I/O and labelling (optional packages)
 
-When suggested packages such as `{readxl}`, `{writexl}`, `{matchmaker}`, or
-`{labelled}` are installed, you can read/write ODK XLSForms, translate values,
-and attach variable and value labels:
+When optional packages such as `{readxl}`, `{writexl}`, `{matchmaker}`, or
+`{labelled}` are installed, you can read and write ODK XLSForms, translate
+values, and add variable and value labels:
 
 ```{r}
 #| eval: false

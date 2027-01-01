@@ -2,33 +2,38 @@
 % Please edit documentation in R/sanitise.R
 \name{apply_sanitisation}
 \alias{apply_sanitisation}
-\title{Apply sanitisation to selected PII/identifier variables}
+\title{Sanitise selected variables in a dictionary}
 \usage{
 apply_sanitisation(dict, vars, table = NULL)
 }
 \arguments{
 \item{dict}{A \code{<wireframe_dict>} object.}
 
-\item{vars}{Either a character vector of variable names or a data frame with
-\code{table} and \code{name} columns (for example a filtered
-\code{suggest_sanitisation()} result).}
+\item{vars}{A character vector of variable names, or a data frame with
+\code{table} and \code{name} columns (for example, a filtered result from
+\code{\link[=suggest_sanitisation]{suggest_sanitisation()}}).}
 
-\item{table}{Optional single table name used with character \code{vars} to
-disambiguate variables that share a name across multiple tables. Cannot
-be supplied when \code{vars} is a data frame; omit it for data-frame
-selections, which already carry \code{table} and \code{name} columns.}
+\item{table}{Optional table name to use with a character \code{vars} when the
+same variable name appears in more than one table. Do not use \code{table} when
+\code{vars} is a data frame, because the data frame already has a \code{table}
+column.}
 }
 \value{
-The sanitised \code{<wireframe_dict>}, with an appended
-  \code{sanitised_pii} row per selected variable in
-  \code{dict_meta(dict)$privacy_audit} and
-  \code{dict_meta(dict)$sanitised = TRUE}.
+The updated \code{<wireframe_dict>}. For each selected variable, a row
+with \code{action = "sanitised_pii"} is appended to
+\code{dict_meta(dict)$privacy_audit}, and \code{dict_meta(dict)$sanitised} is set to
+\code{TRUE}.
 }
 \description{
-Masks the contents of user-selected variables so they can be shared in a
-dictionary or used to generate synthetic data. Variable names, labels,
-descriptions, and \code{relevant}/\code{constraint} expressions are left
-untouched; the \code{note} column from \code{suggest_sanitisation()}
-reports expressions that reference a candidate variable so the user can
-review potential impacts before applying.
+Removes possible identifiers and other details from selected variables in a
+\code{<wireframe_dict>}, so the dictionary can be shared safely or used to
+generate synthetic data. For each selected variable, option lists (for
+categorical variables, which are changed to \code{type = "text"}), \code{min}/\code{max}
+bounds, and format-specific metadata that could contain identifiers are
+removed. Variable names, labels, descriptions, and \code{relevant}/\code{constraint}
+expressions are left unchanged.
+}
+\details{
+Use the \code{note} column from \code{\link[=suggest_sanitisation]{suggest_sanitisation()}} to check whether any
+expressions refer to the variables you plan to sanitise.
 }

@@ -10,43 +10,47 @@ suggest_restrictions(dict, x = NULL, rules = NULL)
 \item{dict}{A \code{<wireframe_dict>} object.}
 
 \item{x}{Optional source data frame or named list of data frames used to
-derive observed \code{min}/\code{max} bounds. Ignored when \code{rules}
-is supplied.}
+suggest \code{min} and \code{max} bounds from the observed values. Ignored when
+\code{rules} is supplied.}
 
-\item{rules}{Optional rule data frame with required columns \code{table},
-\code{name}, \code{restriction_type}, \code{value}, and optional
-\code{reason}, \code{constraint_message}. When supplied, replaces
-built-in heuristics.}
+\item{rules}{Optional data frame of rules to use instead of the built-in
+suggestions. Must have columns \code{table}, \code{name}, \code{restriction_type}, and
+\code{value}; optional \code{reason} and \code{constraint_message}.}
 }
 \value{
-A tibble with columns \code{id} (sequential integer), \code{table},
-  \code{name}, \code{restriction_type}, \code{value}, \code{reason},
-  \code{note} (existing target values formatted as
-  \code{"Existing <restriction_type>: <value>"}, or \code{NA_character_}),
-  and \code{constraint_message}.
+A tibble with columns \code{id} (sequential integer), \code{table}, \code{name},
+\code{restriction_type}, \code{value}, \code{reason}, \code{note} (any existing value for the
+same rule, formatted as \code{"Existing <restriction_type>: <value>"}, or
+\code{NA_character_}), and \code{constraint_message}.
 }
 \description{
-Returns reviewable, numbered suggestions for \code{relevant},
-\code{constraint}, \code{min}, and \code{max} rules after
-\code{gen_dict()}. Built-in defaults include observed bounds from
-\code{x}, age bounds (0-120), month bounds (0-12), sex-to-pregnancy
-relevance, date-pair ordering (admission/discharge and birth/death), and
-yes/no follow-up relevance. Supplying \code{rules} replaces the built-in
-heuristics with user-provided rules and ignores \code{x}. For observed
-bounds, a data-frame \code{x} is matched to \code{"main"} (or the first
-dictionary table); a named list is matched by table name. Missing
-tables/columns, single unique values, and source columns whose class does not
-match the dictionary type are skipped. Suggestions are emitted in rule
-category order (observed bounds, fixed bounds, sex-pregnancy, date pairs,
-yes/no follow-up), then dictionary row order within each category, with
-duplicates removed.
+Suggests possible \code{relevant}, \code{constraint}, \code{min}, and \code{max} rules for a
+\code{<wireframe_dict>}, usually after \code{\link[=gen_dict]{gen_dict()}}. Returns a tibble you
+can review, filter, and pass to \code{\link[=apply_restrictions]{apply_restrictions()}}.
 }
 \details{
-The shared rule dataframe requires columns \code{table}, \code{name},
-\code{restriction_type} (\code{"relevant"}, \code{"constraint"},
-\code{"min"}, \code{"max"}), and \code{value}; optional columns are
-\code{reason} (defaults to \code{"user-supplied"} for user rules) and
-\code{constraint_message} (only allowed on \code{constraint} rows).
-User-supplied rules are validated and errors identify the offending row
-and reason.
+The built-in suggestions include:
+\itemize{
+\item \code{min} and \code{max} bounds observed in \code{x}
+\item age bounds (0-120) and month bounds (0-12)
+\item \code{relevant} rules linking sex to pregnancy questions
+\item date-order rules for admission/discharge and birth/death pairs
+\item \code{relevant} rules for yes/no follow-up questions
+}
+
+Supplying \code{rules} replaces the built-in suggestions with your own rules and
+ignores \code{x}. For observed bounds, a data frame \code{x} is matched to the
+\code{"main"} table (or the first table in the dictionary), and a named list is
+matched by table name. Suggestions are skipped when a table or column is
+missing, when a column has only one unique value, or when the column type
+does not match the dictionary type. Suggestions are returned in category
+order (observed bounds, fixed bounds, sex-pregnancy, date pairs, yes/no
+follow-up), then dictionary row order within each category, with duplicates
+removed.
+
+User-supplied rules must have columns \code{table}, \code{name}, \code{restriction_type}
+(\code{"relevant"}, \code{"constraint"}, \code{"min"}, or \code{"max"}), and \code{value}. Optional
+columns are \code{reason} (defaults to \code{"user-supplied"} for user rules) and
+\code{constraint_message} (only used on \code{constraint} rows). Invalid rules give an
+error that names the row and the problem.
 }

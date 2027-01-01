@@ -52,7 +52,7 @@ test_that("REDCap 18-column CSV round-trip, Required y, cross-form logic, and PI
   utils::write.csv(df, tmp_in, row.names = FALSE, na = "")
 
   d <- read_dict(tmp_in, format = "redcap")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_equal(dict_meta(d)$source_format, "redcap")
   expect_true(validate_dict(d, error = FALSE)$valid)
   # All forms share single record table `main` so cross-form branching works in gen_data()

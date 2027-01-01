@@ -1,33 +1,31 @@
-#' Suggest PII/identifier variables that may need sanitisation
+#' Suggest variables that may need sanitising
 #'
-#' Inspects a \code{<wireframe_dict>} for variables that look like identifiers or
-#' personally identifiable information (PII) whose contents should not be
-#' shared in a dictionary or synthetic dataset. This function is read-only:
-#' it returns suggestions for the user to review and filter before calling
-#' \code{apply_sanitisation()}.
+#' Finds variables in a \code{<wireframe_dict>} that look like identifiers or may
+#' contain identifiable information, which should not be shared in a
+#' dictionary or synthetic dataset. This function only suggests candidates; it
+#' does not change the dictionary. Review the result, then pass the rows you
+#' want to [apply_sanitisation()].
+#'
+#' Reasons for a suggestion include `unique` variables, identifier metadata
+#' from REDCap or DHIS2, `geopoint` variables, and matches to common name terms.
 #'
 #' @param dict A \code{<wireframe_dict>} object.
-#' @param terms Optional character vector of variable-name terms to use instead
-#'   of the built-in defaults. Terms are normalised to lower snake_case and
-#'   matched token-bounded and case-insensitively against normalised variable
-#'   names. When supplied, these replace the default name terms; metadata
-#'   heuristics still run. Default terms are: \code{id}, \code{hhid},
-#'   \code{mrn}, \code{ssn}, \code{name}, \code{firstname},
-#'   \code{lastname}, \code{surname}, \code{dob},
-#'   \code{birth}, \code{birthdate}, \code{phone}, \code{tel},
-#'   \code{email}, \code{address}, \code{village}, \code{facility},
-#'   \code{clinic}, \code{hospital}, \code{postcode}, \code{zipcode},
-#'   \code{passport}, \code{gps}, \code{coord}, \code{lat}, \code{lon},
-#'   \code{latitude}, \code{longitude}, \code{note}, \code{comment},
-#'   \code{remarks}, \code{free_text}.
+#' @param terms Optional character vector of name terms to look for instead of
+#'   the built-in list. Terms are matched case-insensitively against normalised
+#'   variable names (lower snake_case, as whole words or separated by
+#'   underscores). Supplying `terms` replaces the default name terms, but checks
+#'   based on metadata still run. The default terms are: `id`, `hhid`, `mrn`, `ssn`,
+#'   `name`, `firstname`, `lastname`, `surname`, `dob`, `birth`, `birthdate`,
+#'   `phone`, `tel`, `email`, `address`, `village`, `facility`, `clinic`,
+#'   `hospital`, `postcode`, `zipcode`, `passport`, `gps`, `coord`, `lat`,
+#'   `lon`, `latitude`, `longitude`, `note`, `comment`, `remarks`, `free_text`.
 #'
-#' @return A tibble with columns \code{id} (sequential integer), \code{table},
-#'   \code{name}, \code{reason} (matched heuristics), and \code{note}
-#'   (expressions referencing the variable, or \code{NA_character_} when
-#'   unused). Each note entry is formatted as
-#'   \code{<table>.<name> (relevant)}, \code{(constraint)},
-#'   \code{(raw_relevant)}, or \code{(raw_constraint)}, joined with
-#'   \code{", "}.
+#' @return A tibble with one row per suggested variable and columns `id`
+#'   (sequential integer), `table`, `name`, `reason` (why it was suggested),
+#'   and `note` (expressions that refer to the variable, or `NA_character_`
+#'   when none). Each entry in `note` is formatted as
+#'   \code{<table>.<name> (relevant)}, `(constraint)`, `(raw_relevant)`, or
+#'   `(raw_constraint)`, separated by `", "`.
 #' @export
 suggest_sanitisation <- function(dict, terms = NULL) {
   validate_dict(dict, error = TRUE)
@@ -193,28 +191,32 @@ build_pii_note <- function(dict, i) {
   if (length(out) == 0L) NA_character_ else paste(out, collapse = ", ")
 }
 
-#' Apply sanitisation to selected PII/identifier variables
+#' Sanitise selected variables in a dictionary
 #'
-#' Masks the contents of user-selected variables so they can be shared in a
-#' dictionary or used to generate synthetic data. Variable names, labels,
-#' descriptions, and \code{relevant}/\code{constraint} expressions are left
-#' untouched; the \code{note} column from \code{suggest_sanitisation()}
-#' reports expressions that reference a candidate variable so the user can
-#' review potential impacts before applying.
+#' Removes possible identifiers and other details from selected variables in a
+#' \code{<wireframe_dict>}, so the dictionary can be shared safely or used to
+#' generate synthetic data. For each selected variable, option lists (for
+#' categorical variables, which are changed to `type = "text"`), `min`/`max`
+#' bounds, and format-specific metadata that could contain identifiers are
+#' removed. Variable names, labels, descriptions, and `relevant`/`constraint`
+#' expressions are left unchanged.
+#'
+#' Use the `note` column from [suggest_sanitisation()] to check whether any
+#' expressions refer to the variables you plan to sanitise.
 #'
 #' @param dict A \code{<wireframe_dict>} object.
-#' @param vars Either a character vector of variable names or a data frame with
-#'   \code{table} and \code{name} columns (for example a filtered
-#'   \code{suggest_sanitisation()} result).
-#' @param table Optional single table name used with character \code{vars} to
-#'   disambiguate variables that share a name across multiple tables. Cannot
-#'   be supplied when \code{vars} is a data frame; omit it for data-frame
-#'   selections, which already carry \code{table} and \code{name} columns.
+#' @param vars A character vector of variable names, or a data frame with
+#'   `table` and `name` columns (for example, a filtered result from
+#'   [suggest_sanitisation()]).
+#' @param table Optional table name to use with a character `vars` when the
+#'   same variable name appears in more than one table. Do not use `table` when
+#'   `vars` is a data frame, because the data frame already has a `table`
+#'   column.
 #'
-#' @return The sanitised \code{<wireframe_dict>}, with an appended
-#'   \code{sanitised_pii} row per selected variable in
-#'   \code{dict_meta(dict)$privacy_audit} and
-#'   \code{dict_meta(dict)$sanitised = TRUE}.
+#' @return The updated \code{<wireframe_dict>}. For each selected variable, a row
+#'   with `action = "sanitised_pii"` is appended to
+#'   `dict_meta(dict)$privacy_audit`, and `dict_meta(dict)$sanitised` is set to
+#'   `TRUE`.
 #' @export
 apply_sanitisation <- function(dict, vars, table = NULL) {
   validate_dict(dict, error = TRUE)

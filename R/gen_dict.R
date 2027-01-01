@@ -1,28 +1,32 @@
-#' Infer a canonical `wireframe_dict` from a data frame
+#' Create a dictionary from a data frame
 #'
-#' Builds a `<wireframe_dict>` directly from an existing data frame (or a named
-#' list of data frames for multi-table datasets). Reads `label`, `labels`, and
-#' `na_values` attributes directly so `{haven}` and `{labelled}` metadata is
-#' preserved even when those packages are not installed. Bounds, `relevant`
-#' skip logic, and `constraint` rules are not inferred automatically; use
-#' [suggest_restrictions()] to review suggestions and [apply_restrictions()] to
-#' add selected rules.
+#' Creates a \code{<wireframe_dict>} from an existing data frame, or from a
+#' named list of data frames for multi-table data. Labels from `{haven}` and
+#' `{labelled}` are read directly, even if those packages are not installed.
+#'
+#' Bounds, `relevant` skip logic, and `constraint` rules are not added
+#' automatically. Use [suggest_restrictions()] to review suggestions and
+#' [apply_restrictions()] to add selected rules.
 #'
 #' @param x A data frame, or a named list of data frames (each element becomes
-#'   a distinct `table` value).
-#' @param max_choices Integer; maximum unique non-NA values before a character
-#'   column is treated as free `text` rather than `select_one`. Default `20L`.
-#' @param id_cols Character vector of column names forced to `type = "text"` and
-#'   `unique = TRUE`.
-#' @param clean Logical; if `TRUE`, converts variable names to unique lower
-#'   snake_case (option codes are preserved so they continue to match stored
-#'   data values). Defaults to `FALSE`.
-#' @param path Optional file path; if supplied, the dictionary is written via
+#'   a table in the dictionary).
+#' @param max_choices Integer; maximum number of unique non-missing values for
+#'   a character column to be treated as `"select_one"` rather than `"text"`.
+#'   Character columns where every value is unique (with 5 or more values) are
+#'   always treated as `"text"`. Defaults to `20L`.
+#' @param id_cols Character vector of column names to treat as identifiers
+#'   (`type = "text"`, `unique = TRUE`).
+#' @param clean Logical; if `TRUE`, convert variable names to unique lower
+#'   snake_case. Option codes are kept as they are so they still match the
+#'   values in the data. Defaults to `FALSE`.
+#' @param path Optional file path. If supplied, the dictionary is written with
 #'   [write_dict()] and returned invisibly.
-#' @param format Optional format passed to [write_dict()] when `path` is given.
+#' @param format Dictionary format to use with [write_dict()] when `path` is
+#'   supplied.
 #' @param ... Additional arguments passed to [write_dict()].
 #'
-#' @return A `<wireframe_dict>` (invisibly when `path` is supplied).
+#' @return A \code{<wireframe_dict>}. When `path` is supplied, the dictionary is
+#'   returned invisibly after writing.
 #' @export
 gen_dict <- function(x,
                      max_choices = 20L,

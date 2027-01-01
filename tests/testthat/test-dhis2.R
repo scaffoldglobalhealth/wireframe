@@ -78,7 +78,7 @@ test_that("DHIS2 metadata JSON round-trip preserves UIDs, bounds, confidential f
   jsonlite::write_json(payload, tmp_in, auto_unbox = TRUE, pretty = TRUE)
 
   d <- read_dict(tmp_in, format = "dhis2")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_equal(dict_meta(d)$source_format, "dhis2")
   expect_true(validate_dict(d, error = FALSE)$valid)
   expect_equal(d$table[d$name == "pat_id"], "tracked_entity")

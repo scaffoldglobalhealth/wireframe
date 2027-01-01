@@ -54,7 +54,7 @@ test_that("data-dict.yaml single-table round-trip preserves schema and metadata"
   writeLines(yaml_text, tmp_in)
 
   d <- read_dict(tmp_in, format = "datadict_yaml")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_true(validate_dict(d, error = FALSE)$valid)
   expect_equal(dict_meta(d)$source_format, "datadict_yaml")
   expect_equal(dict_meta(d)$title, "Outbreak Linelist")

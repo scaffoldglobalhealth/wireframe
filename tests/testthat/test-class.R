@@ -24,7 +24,7 @@ test_that("new_wireframe_dict builds canonical tibble subclass", {
     meta = list(title = "Demo")
   )
 
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_s3_class(d, "tbl_df")
   expect_equal(dict_meta(d)$title, "Demo")
   expect_equal(dict_meta(d)$languages, c("en", "fr"))
@@ -85,12 +85,12 @@ test_that("dplyr verbs preserve wireframe_dict when core cols remain", {
   ), meta = list(title = "Multi"))
 
   sub <- dplyr::filter(d, table == "lab")
-  expect_true(is_wireframe_dict(sub))
+  expect_s3_class(sub, "wireframe_dict")
   expect_equal(dict_meta(sub)$title, "Multi")
   expect_equal(nrow(sub), 1L)
 
   narrow <- dplyr::select(d, name, type)
-  expect_false(is_wireframe_dict(narrow))
+  expect_false(inherits(narrow, "wireframe_dict"))
   expect_s3_class(narrow, "tbl_df")
 })
 

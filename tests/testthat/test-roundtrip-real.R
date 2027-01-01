@@ -6,7 +6,7 @@ test_that("real WHO Go.Data Cholera and Measles JSON templates round-trip and si
   expect_true(file.exists(p_chol))
 
   d_chol <- read_dict(p_chol, format = "godata")
-  expect_true(is_wireframe_dict(d_chol))
+  expect_s3_class(d_chol, "wireframe_dict")
   expect_silent(validate_dict(d_chol))
   expect_equal(dict_meta(d_chol)$source_format, "godata")
   expect_equal(dict_meta(d_chol)$title, "Cholera")
@@ -53,7 +53,7 @@ test_that("real WHO Go.Data Cholera and Measles JSON templates round-trip and si
   expect_true(file.exists(p_meas))
 
   d_meas <- read_dict(p_meas, format = "godata")
-  expect_true(is_wireframe_dict(d_meas))
+  expect_s3_class(d_meas, "wireframe_dict")
   expect_silent(validate_dict(d_meas))
   expect_equal(dict_meta(d_meas)$source_format, "godata")
   expect_true(nrow(d_meas) >= 28L)
@@ -78,7 +78,7 @@ test_that("real DHIS2 MSF Cholera XLSX and Pregnancy JSON round-trip and simulat
   expect_true(file.exists(p_preg))
 
   d_preg <- read_dict(p_preg, format = "dhis2")
-  expect_true(is_wireframe_dict(d_preg))
+  expect_s3_class(d_preg, "wireframe_dict")
   expect_silent(validate_dict(d_preg))
   expect_equal(dict_meta(d_preg)$source_format, "dhis2")
   expect_true(all(c("main", "tracked_entity") %in% unique(d_preg$table)))
@@ -102,7 +102,7 @@ test_that("real DHIS2 MSF Cholera XLSX and Pregnancy JSON round-trip and simulat
   skip_if_not_installed("writexl")
 
   d_msf <- read_dict(p_xlsx, format = "dhis2", sheet = "Cholera")
-  expect_true(is_wireframe_dict(d_msf))
+  expect_s3_class(d_msf, "wireframe_dict")
   expect_silent(validate_dict(d_msf))
   expect_equal(dict_meta(d_msf)$source_format, "dhis2")
   expect_true(nrow(d_msf) > 10L)
@@ -145,7 +145,7 @@ test_that("real tidyverse data-dict.yaml (Alaska otters) round-trips with FK int
   expect_true(file.exists(p_ot))
 
   d <- read_dict(p_ot, format = "datadict_yaml")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_silent(validate_dict(d))
   expect_equal(dict_meta(d)$source_format, "datadict_yaml")
   expect_true(all(c("otters", "measurements", "replicates", "fetuses", "locations") %in% unique(d$table)))
@@ -195,7 +195,7 @@ test_that("real REDCapR CSV dictionaries round-trip, mask identifiers, and simul
   expect_true(file.exists(p_vt))
 
   d_vt <- read_dict(p_vt, format = "redcap")
-  expect_true(is_wireframe_dict(d_vt))
+  expect_s3_class(d_vt, "wireframe_dict")
   expect_silent(validate_dict(d_vt))
   expect_equal(dict_meta(d_vt)$source_format, "redcap")
   expect_equal(d_vt$type[d_vt$name == "v_number_3dp"], "decimal")
@@ -225,7 +225,7 @@ test_that("real REDCapR CSV dictionaries round-trip, mask identifiers, and simul
   expect_true(file.exists(p_sm))
 
   d_sm <- read_dict(p_sm, format = "redcap")
-  expect_true(is_wireframe_dict(d_sm))
+  expect_s3_class(d_sm, "wireframe_dict")
   expect_silent(validate_dict(d_sm))
   expect_equal(dict_meta(d_sm)$source_format, "redcap")
   expect_equal(unique(d_sm$table), "main")
@@ -250,7 +250,7 @@ test_that("real CDISC Define-XML 1.0 (pilot01) and 2.1 (rwdl) round-trip and sim
   expect_true(file.exists(p_p01))
 
   d_p01 <- read_dict(p_p01, format = "cdisc")
-  expect_true(is_wireframe_dict(d_p01))
+  expect_s3_class(d_p01, "wireframe_dict")
   expect_silent(validate_dict(d_p01))
   expect_equal(dict_meta(d_p01)$source_format, "cdisc")
   expect_equal(length(unique(d_p01$table)), 22L)
@@ -291,7 +291,7 @@ test_that("real CDISC Define-XML 1.0 (pilot01) and 2.1 (rwdl) round-trip and sim
   expect_true(file.exists(p_rwd))
 
   d_rwd <- read_dict(p_rwd, format = "cdisc")
-  expect_true(is_wireframe_dict(d_rwd))
+  expect_s3_class(d_rwd, "wireframe_dict")
   expect_silent(validate_dict(d_rwd))
   expect_equal(dict_meta(d_rwd)$source_format, "cdisc")
   expect_equal(unique(d_rwd$table), "CE")

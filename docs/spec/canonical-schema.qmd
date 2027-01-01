@@ -1,6 +1,6 @@
 ---
-title: "Canonical Data Dictionary Schema (v0.1.0)"
-subtitle: "Language-agnostic specification shared across R, Python, and Julia"
+title: "Data Dictionary Schema (v0.1.0)"
+subtitle: "Shared schema used by R, Python, and Julia"
 ---
 
 {{< include _canonical-schema.md >}}

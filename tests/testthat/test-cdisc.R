@@ -73,7 +73,7 @@ test_that("CDISC Define-XML round-trip preserves domains, codelists, units, rang
   writeLines(xml_text, tmp_in)
 
   d <- read_dict(tmp_in, format = "cdisc")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_equal(dict_meta(d)$source_format, "cdisc")
   expect_equal(dict_meta(d)$title, "Phase 2 Trial")
   expect_true(validate_dict(d, error = FALSE)$valid)

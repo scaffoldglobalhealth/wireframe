@@ -16,28 +16,56 @@ validate_dict_format <- function(format) {
 
 #' Read or write a data dictionary
 #'
-#' Facade functions that dispatch to format-specific adapters under the hood.
-#' Supported formats are `"odk"` (ODK XLSForm `.xlsx`), `"tabular"` (CSV flat
-#' dictionary or two-sheet XLSX `variables` / `choices` workbook; `read_dict()`
-#' also accepts an in-memory flat data frame or named list with `variables` and
-#' `choices` data frames), `"datadict_yaml"` (`tidyverse/data-dict`
-#' `data-dict.yaml`), `"redcap"` (18-column REDCap CSV or XLSX), `"dhis2"`
-#' (DHIS2 metadata JSON or `OptionCodes` XLSX), `"godata"` (WHO Go.Data
-#' outbreak template JSON), and `"cdisc"` (CDISC Define-XML 1.0/2.0/2.1).
+#' `read_dict()` reads a data dictionary from a file (or from a data frame or
+#' list for tabular dictionaries) and returns a standardised
+#' \code{<wireframe_dict>} object. `write_dict()` saves a \code{<wireframe_dict>} in one
+#' of the supported formats.
 #'
-#' @param path File path to read from or write to. For `read_dict()` with
-#'   `format = "tabular"`, `path` may also be a data frame (flat
-#'   variables+options layout) or a named list of `variables` and `choices`
-#'   data frames.
-#' @param format Character string specifying the dictionary format (`"odk"`,
-#'   `"tabular"`, `"datadict_yaml"`, `"redcap"`, `"dhis2"`, `"godata"`, or
-#'   `"cdisc"`).
-#' @param ... Additional arguments passed to the format adapter (e.g.
-#'   `clean = FALSE` for `read_dict()`, `sheet` for multi-form ODK or DHIS2
-#'   XLSX workbooks, or `form_title` / `form_id` for ODK `write_dict()`).
+#' Supported formats:
 #'
-#' @return `read_dict()` returns a canonical `<wireframe_dict>`. `write_dict()`
-#'   returns `path` invisibly.
+#' - `"odk"`: ODK XLSForm (`.xlsx`)
+#' - `"tabular"`: flat CSV or two-sheet XLSX with `variables` and `choices`
+#'   sheets (or a data frame / named list when reading)
+#' - `"datadict_yaml"`: `data-dict.yaml` (requires `{yaml}`)
+#' - `"redcap"`: 18-column REDCap CSV or XLSX data dictionary
+#' - `"dhis2"`: DHIS2 metadata JSON or `OptionCodes` XLSX
+#' - `"godata"`: WHO Go.Data outbreak template JSON
+#' - `"cdisc"`: CDISC Define-XML 1.0, 2.0, or 2.1
+#'
+#' @param path File path to read from or write to. When reading with
+#'   `format = "tabular"`, this can also be a data frame (one row per variable
+#'   and option) or a named list with `variables` and `choices` data frames.
+#' @param format Format of the dictionary: `"odk"`, `"tabular"`,
+#'   `"datadict_yaml"`, `"redcap"`, `"dhis2"`, `"godata"`, or `"cdisc"`.
+#' @param dict A \code{<wireframe_dict>} object.
+#' @param ... Extra arguments for a specific format. See "Format-specific
+#'   arguments".
+#'
+#' @details
+#' Extra arguments in `...` depend on `format`.
+#'
+#' **Reading**
+#'
+#' - `clean = FALSE`: standardise variable and table names to lower snake_case
+#'   (where applicable). Works with `"odk"`, `"datadict_yaml"`, `"redcap"`,
+#'   `"dhis2"`, `"godata"`, and `"cdisc"`. Not used by `"tabular"`.
+#' - `sheet`: choose a worksheet. For `"odk"`, use the name of the survey sheet
+#'   in a multi-form workbook; the choices sheet is \code{<sheet>_options} (or
+#'   `"choices"`) and the settings sheet is \code{<sheet>_settings} (or
+#'   `"settings"`). For `"redcap"`, use the Excel sheet number or name (default
+#'   `1L`). For `"dhis2"`, use the name of the data element sheet in an XLSX
+#'   workbook (default: the first sheet that is not `"OptionCodes"`).
+#'   `"tabular"` looks for `variables` and `choices` sheets automatically.
+#'
+#' **Writing**
+#'
+#' - `form_title`, `form_id`: for `"odk"`, override the form title and ID from
+#'   the dictionary metadata.
+#' - `sheet = "dictionary"`: for `"redcap"` XLSX output, the name of the
+#'   worksheet to write.
+#'
+#' @return `read_dict()` returns a \code{<wireframe_dict>}. `write_dict()` returns
+#'   `path` invisibly.
 #' @export
 read_dict <- function(path, format, ...) {
   fmt <- validate_dict_format(format)
@@ -69,7 +97,6 @@ read_dict <- function(path, format, ...) {
 }
 
 #' @rdname read_dict
-#' @param dict A `<wireframe_dict>` object.
 #' @export
 write_dict <- function(dict, path, format, ...) {
   validate_dict(dict, error = TRUE)

@@ -65,7 +65,7 @@ test_that("WHO Go.Data JSON flattens and re-nests additionalQuestions", {
   jsonlite::write_json(payload, tmp_in, auto_unbox = TRUE, pretty = TRUE)
 
   d <- read_dict(tmp_in, format = "godata")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_equal(dict_meta(d)$source_format, "godata")
   expect_true(validate_dict(d, error = FALSE)$valid)
   expect_equal(unique(d$table), c("case", "contact"))

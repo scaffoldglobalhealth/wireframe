@@ -67,7 +67,7 @@ test_that("ODK XLSForm adapter preserves groups, repeats, multilingual labels, a
   writexl::write_xlsx(list(survey = survey, choices = choices, settings = settings), in_path)
 
   d <- read_dict(in_path, format = "odk")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_silent(validate_dict(d))
   expect_equal(dict_meta(d)$source_format, "odk")
   expect_equal(dict_meta(d)$title, "Outbreak Form")

@@ -1,5 +1,5 @@
 ---
-pagetitle: "wireframe — Multi-Format Data Dictionaries & Synthetic Data"
+pagetitle: "wireframe — Multi-Format Data Dictionaries and Synthetic Data"
 title-block-style: none
 toc: false
 page-layout: full
@@ -17,7 +17,7 @@ page-layout: full
       <img src="_extensions/scaffold-brand/assets/logos/logo-horizontal.png" alt="" class="wf-hero-brand-logo light-content">
       <img src="_extensions/scaffold-brand/assets/logos/logo-horizontal-dark.png" alt="" class="wf-hero-brand-logo dark-content">
     </h1>
-    <p class="wf-hero-lead">Multi-format data dictionaries &amp; synthetic data</p>
+    <p class="wf-hero-lead">Multi-format data dictionaries and synthetic data</p>
     <div class="wf-hero-actions">
       <a class="wf-btn wf-btn-primary" href="articles/getting-started.html">Get Started <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
       <a class="wf-btn wf-btn-secondary" href="reference/index.html">Function Reference</a>
@@ -32,7 +32,7 @@ page-layout: full
 ```{=html}
 <div class="wf-intro-row">
   <div class="wf-intro-text">
-    <p><code>wireframe</code> reads and writes multiple dictionary formats behind a single two-verb facade (<code>read_dict()</code> / <code>write_dict()</code>), stores them in a canonical <code>tibble</code> subclass (<code>&lt;wireframe_dict&gt;</code>) that interoperates with <code>{dplyr}</code>, <code>{matchmaker}</code>, and <code>{labelled}</code>, infers dictionaries from existing data frames (<code>gen_dict()</code>) with user-guided PII sanitisation (<code>suggest_sanitisation()</code> / <code>apply_sanitisation()</code>) and rule suggestions (<code>suggest_restrictions()</code> / <code>apply_restrictions()</code>), and generates schema-driven synthetic datasets (<code>gen_data()</code>).</p>
+    <p><code>wireframe</code> provides lightweight, format-neutral data dictionaries for epidemiology and global health workflows. It reads and writes several dictionary formats (ODK XLSForm, flat CSV, two-sheet Excel workbooks, <code>data-dict.yaml</code>, REDCap, DHIS2, WHO Go.Data, and CDISC Define-XML) into a standardised <code>&lt;wireframe_dict&gt;</code> tibble that works with <code>{dplyr}</code>, <code>{matchmaker}</code>, and <code>{labelled}</code>. It creates dictionaries from existing data frames with user-guided sanitisation of identifiable information and suggestions for bounds, skip logic, and constraints, and generates synthetic datasets that respect variable types, allowed values, ranges, skip logic, and validation rules.</p>
   </div>
   <div class="wf-intro-logo">
     <img src="_extensions/scaffold-brand/assets/hex/wireframe-light.png" alt="wireframe package hex logo" class="wf-hex-logo light-content">
@@ -47,33 +47,33 @@ page-layout: full
 <div class="wf-grid">
   <div class="wf-card">
     <i class="bi bi-table wf-card-icon" aria-hidden="true"></i>
-    <h3>Canonical <code>&lt;wireframe_dict&gt;</code></h3>
-    <p>A <code>tibble</code> subclass with nested <code>options</code>, lossless <code>ext</code> metadata, <code>validate_dict()</code>, <code>as_flat()</code>, <code>as_split()</code>, and <code>dplyr</code> class preservation.</p>
+    <h3>Standardised <code>&lt;wireframe_dict&gt;</code></h3>
+    <p>A tibble with nested <code>options</code>, format-specific extras kept in <code>ext</code>, and tools to inspect, flatten, or split it. Works with <code>dplyr</code> and keeps its class across filtering and selection.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-file-earmark-spreadsheet wf-card-icon" aria-hidden="true"></i>
     <h3>Format Adapters</h3>
-    <p>Read and write ODK XLSForm (<code>.xlsx</code>, preserving groups, repeats, multilingual labels, and extra columns) and tabular dictionaries (CSV or two-sheet XLSX; <code>read_dict()</code> also accepts in-memory data frames or <code>variables</code>/<code>choices</code> lists).</p>
+    <p>Read and write ODK XLSForm, tabular CSV or two-sheet XLSX, <code>data-dict.yaml</code>, REDCap, DHIS2, WHO Go.Data, and CDISC Define-XML dictionaries. <code>read_dict()</code> also accepts tabular data frames or <code>variables</code>/<code>choices</code> lists directly.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-shield-check wf-card-icon" aria-hidden="true"></i>
-    <h3>User-Guided PII Sanitisation</h3>
-    <p>Infer dictionaries from single data frames or named lists with <code>gen_dict()</code> (reading <code>haven</code>/<code>labelled</code> attributes), review PII suggestions with <code>suggest_sanitisation()</code>, mask chosen variables with <code>apply_sanitisation()</code>, and suggest/apply bounds, skip logic, and constraints with <code>suggest_restrictions()</code> / <code>apply_restrictions()</code>.</p>
+    <h3>Sanitisation &amp; Rule Suggestions</h3>
+    <p>Create dictionaries from one data frame or a named list with <code>gen_dict()</code> (keeping <code>haven</code>/<code>labelled</code> labels), review suggested identifiers and identifiable variables with <code>suggest_sanitisation()</code>, and sanitise the ones you choose with <code>apply_sanitisation()</code>. Review and apply bounds, skip logic, and constraints with <code>suggest_restrictions()</code> / <code>apply_restrictions()</code>.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-shuffle wf-card-icon" aria-hidden="true"></i>
-    <h3>Schema-Driven Synthetic Data</h3>
-    <p>Generate single- and multi-table synthetic datasets with <code>gen_data()</code> respecting types, bounds, topological skip logic, and constraints.</p>
+    <h3>Synthetic Data</h3>
+    <p>Generate single- and multi-table synthetic datasets with <code>gen_data()</code> that follow types, ranges, skip logic, and constraints.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-braces wf-card-icon" aria-hidden="true"></i>
-    <h3>Language-Neutral Mini-DSL</h3>
-    <p>Shared boolean syntax for <code>relevant</code> skip logic and <code>constraint</code> rules with safe base-R parsing, evaluation, and ODK XPath translation.</p>
+    <h3>Simple Expression Rules</h3>
+    <p>A small shared syntax for <code>relevant</code> skip logic and <code>constraint</code> rules, with safe parsing, evaluation, and translation to ODK XPath.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-translate wf-card-icon" aria-hidden="true"></i>
     <h3>Multilingual Labelling</h3>
-    <p>Apply <code>{labelled}</code> / <code>{haven}</code> variable and value labels via <code>apply_labels()</code> and recode or translate values cleanly with <code>{matchmaker}</code>.</p>
+    <p>Add variable and value labels for <code>{labelled}</code> / <code>{haven}</code> with <code>apply_labels()</code>, and recode or translate values with <code>{matchmaker}</code>.</p>
   </div>
 </div>
 ```
@@ -95,27 +95,28 @@ pak::pak("scaffoldglobalhealth/wireframe")
 ```r
 library(wireframe)
 
-# Read an ODK XLSForm into canonical <wireframe_dict>
-dict <- read_dict("survey.xlsx")
-validate_dict(dict)
+# Read an ODK XLSForm into a standardised <wireframe_dict>
+dict <- read_dict("survey.xlsx", format = "odk")
 
-# Infer a dictionary, review PII suggestions, and sanitise selected variables
+# Create a dictionary, review suggested identifiable variables, and
+# sanitise selected variables
 d <- gen_dict(my_linelist)
 suggestions <- suggest_sanitisation(d)
 chosen <- suggestions[suggestions$name %in% c("patient_name", "phone"), ]
 d <- apply_sanitisation(d, chosen)
 
-# Suggest validation/skip-logic rules, review, and apply selected rules
+# Suggest bounds, skip logic, and constraints, review them, and apply
+# selected rules
 rules <- suggest_restrictions(d, x = my_linelist)
 rules
 chosen_rules <- rules[rules$restriction_type %in% c("relevant", "constraint"), ]
 d <- apply_restrictions(d, chosen_rules)
 write_dict(d, "linelist_odk.xlsx", format = "odk")
 
-# Generate synthetic data matching types, bounds, skip logic & constraints
+# Generate synthetic data matching types, ranges, skip logic and constraints
 sim <- gen_data(d, n = 200, seed = 42)
 
-# Apply variable & value labels compatible with {labelled} / {haven}
+# Add variable and value labels compatible with {labelled} / {haven}
 sim_lbl <- apply_labels(sim, dict, lang = "en")
 ```
 
@@ -126,22 +127,22 @@ sim_lbl <- apply_labels(sim, dict, lang = "en")
   <a class="wf-doc-card" href="articles/getting-started.html">
     <i class="bi bi-play-circle wf-card-icon" aria-hidden="true"></i>
     <h3>Get Started</h3>
-    <p>End-to-end walkthrough of inference, validation, synthetic data generation, and reshaping.</p>
+    <p>End-to-end walkthrough of creating a dictionary, sanitising it, generating synthetic data, and reshaping.</p>
   </a>
   <a class="wf-doc-card" href="reference/index.html">
     <i class="bi bi-journal-code wf-card-icon" aria-hidden="true"></i>
     <h3>Function Reference</h3>
-    <p>Complete API reference generated from package documentation.</p>
+    <p>Arguments, details, and examples for every function.</p>
   </a>
   <a class="wf-doc-card" href="spec/canonical-schema.html">
     <i class="bi bi-diagram-3 wf-card-icon" aria-hidden="true"></i>
-    <h3>Canonical Schema</h3>
-    <p>Language-agnostic schema shared across R, Python, and Julia.</p>
+    <h3>Data Dictionary Schema</h3>
+    <p>Shared schema used by R, Python, and Julia.</p>
   </a>
   <a class="wf-doc-card" href="spec/expr-dsl.html">
     <i class="bi bi-code-square wf-card-icon" aria-hidden="true"></i>
-    <h3>Expression Mini-DSL</h3>
-    <p>Skip-logic and constraint grammar with format translation mapping.</p>
+    <h3>Expression Syntax</h3>
+    <p>Skip-logic and constraint syntax with format translation mapping.</p>
   </a>
 </div>
 ```

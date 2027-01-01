@@ -7,7 +7,7 @@ test_that("full round-trip with vendored MSF Cholera (ODK intersectional) dictio
   expect_true(file.exists(path))
 
   d <- read_dict(path, format = "odk", sheet = "Cholera")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_silent(validate_dict(d))
   expect_equal(dict_meta(d)$source_format, "odk")
   expect_true(all(c("english", "french") %in% dict_meta(d)$languages))
@@ -73,7 +73,7 @@ test_that("full round-trip with vendored MSF Mortality (ODK survey) dictionary",
   expect_true(file.exists(path))
 
   d <- read_dict(path, format = "odk", sheet = "Mortality")
-  expect_true(is_wireframe_dict(d))
+  expect_s3_class(d, "wireframe_dict")
   expect_silent(validate_dict(d))
   expect_true(all(c("main", "r1", "r2") %in% unique(d$table)))
   expect_true(all(c("english", "french") %in% dict_meta(d)$languages))

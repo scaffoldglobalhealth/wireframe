@@ -20,7 +20,7 @@ test_that("CSV flat adapter round-trips single and multi-table dictionaries", {
 
   write_dict(d, p, format = "tabular")
   d2 <- read_dict(p, format = "tabular")
-  expect_true(is_wireframe_dict(d2))
+  expect_s3_class(d2, "wireframe_dict")
   expect_silent(validate_dict(d2))
   expect_equal(d2$table, d$table)
   expect_equal(d2$name, d$name)
@@ -168,7 +168,7 @@ test_that("tabular read_dict accepts flat data frames and variables/choices list
 
   flat <- as_flat(d, keep_empty = TRUE)
   d_flat <- read_dict(flat, format = "tabular")
-  expect_true(is_wireframe_dict(d_flat))
+  expect_s3_class(d_flat, "wireframe_dict")
   expect_silent(validate_dict(d_flat))
   expect_equal(dict_meta(d_flat)$source_format, "tabular")
   expect_equal(d_flat$name, c("age", "sex"))
@@ -176,7 +176,7 @@ test_that("tabular read_dict accepts flat data frames and variables/choices list
 
   split <- as_split(d)
   d_split <- read_dict(split, format = "tabular")
-  expect_true(is_wireframe_dict(d_split))
+  expect_s3_class(d_split, "wireframe_dict")
   expect_silent(validate_dict(d_split))
   expect_equal(d_split$name, d$name)
   expect_equal(d_split$options[[2]]$option_label, c("Female", "Male"))

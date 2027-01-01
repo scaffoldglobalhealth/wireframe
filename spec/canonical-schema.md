@@ -1,22 +1,22 @@
-# wireframe Canonical Data Dictionary Schema (v0.1.0)
+# wireframe Data Dictionary Schema (v0.1.0)
 
-This specification defines the language-agnostic canonical representation used
-by `wireframe` across R (reference implementation), Python, and Julia.
+This specification defines the shared data dictionary format used by
+`wireframe` across R (reference implementation), Python, and Julia.
 
 ## Core Design
 
 A dictionary is a **variable-level table** (one row per variable) paired with
 optional table-level metadata (`meta`).
 
-- Format-specific metadata that does not map to a core column is preserved
-  losslessly in each row's `ext` object and in `meta`.
-- Choice sets for categorical variables are nested in `options` (and can be
-  unnested to a flat table or split into two relational tables `variables` and
-  `choices`).
-- Bounds for numeric and temporal variables live in single string columns
+- Format-specific metadata that does not map to a core column is kept without
+  information loss in each row's `ext` object and in `meta`.
+- Choice sets for categorical variables are stored in `options` and can be
+  flattened into one table or split into two related tables, `variables` and
+  `choices`.
+- Bounds for numeric and time-based variables live in single string columns
   `min` and `max` (parsed according to `type`).
 - Complex validation and skip logic live in `constraint` and `relevant` using
-  the language-neutral mini-DSL defined in [`expr-dsl.md`](expr-dsl.md).
+  the shared expression syntax defined in [`expr-dsl.md`](expr-dsl.md).
 
 ## Core Columns
 
@@ -35,11 +35,11 @@ optional table-level metadata (`meta`).
 | `unique` | `boolean` | No | Whether values must be unique within `table`. |
 | `min` | `string` | No | Lower bound (numeric string or ISO-8601 date/datetime string). |
 | `max` | `string` | No | Upper bound (numeric string or ISO-8601 date/datetime string). |
-| `constraint` | `string` | No | Validation rule in the [`expr-dsl.md`](expr-dsl.md) mini-DSL. |
+| `constraint` | `string` | No | Validation rule in the [`expr-dsl.md`](expr-dsl.md) expression syntax. |
 | `constraint_message` | `string` | No | Human-readable message shown when `constraint` fails. |
-| `relevant` | `string` | No | Skip/branching condition in the [`expr-dsl.md`](expr-dsl.md) mini-DSL. |
+| `relevant` | `string` | No | Skip/branching condition in the [`expr-dsl.md`](expr-dsl.md) expression syntax. |
 | `group` | `string` | No | Logical section/form/ODK group path (e.g. `"demographics/age_block"`). |
-| `ext` | `object` | Yes | Lossless container for format-specific extras (e.g. ODK `appearance`, `raw_relevant`, REDCap columns, DHIS2 UIDs). |
+| `ext` | `object` | Yes | Container for format-specific extras that need to survive round-trips (e.g. ODK `appearance`, `raw_relevant`, REDCap columns, DHIS2 UIDs). |
 
 ## Controlled `type` Vocabulary
 
