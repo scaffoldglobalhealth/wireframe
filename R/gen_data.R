@@ -4,18 +4,24 @@
 #' follow each variable's type, allowed options (excluding options marked
 #' `is_missing`), `min`/`max` bounds, `required` and `unique` flags, `relevant`
 #' skip logic, `constraint` rules, missingness, and links between tables
-#' (`meta$relationships`).
+#' (`meta$relationships`). When a \code{<wireframe_assoc>} is supplied, its
+#' calibrated marginals and associations are used for a single-table
+#' dictionary while dictionary rules still apply.
 #'
 #' @param dict A \code{<wireframe_dict>} object.
 #' @param n Integer; number of rows to generate for each table. Default `300L`.
-#' @param assoc Reserved for future use; must be `NULL`.
+#' @param assoc Optional \code{<wireframe_assoc>} object (see [gen_assoc()] and
+#'   [read_assoc()]). When supplied, calibrated marginals and associations are
+#'   used for a single-table dictionary while dictionary rules still apply.
 #' @param seed Optional integer random seed. The random number generator state
 #'   is restored when the function finishes.
 #' @param lang Optional language code (for example `"en"` or `"fr"`). When
 #'   supplied and `labelled = FALSE`, categorical columns use the
 #'   \code{option_label_<lang>} text instead of the raw `option_code` values.
 #' @param missing_rate Numeric between 0 and 1; baseline share of missing
-#'   values for columns that are not required or unique. Default `0.05`.
+#'   values for columns that are not required or unique. Default `0.05`. When
+#'   `assoc` supplies a marginal for a column, its `missing_rate` is used
+#'   instead for that column.
 #' @param labelled Logical; if `TRUE`, return raw codes and add variable and
 #'   value labels with [apply_labels()]. Default `FALSE`.
 #'
@@ -30,8 +36,20 @@ gen_data <- function(dict,
                      missing_rate = 0.05,
                      labelled = FALSE) {
   validate_dict(dict, error = TRUE)
+  assoc_tbl <- NULL
   if (!is.null(assoc)) {
-    stop("Companion `assoc` / generation specs are planned for Phase 4.", call. = FALSE)
+    if (!inherits(assoc, "wireframe_assoc")) {
+      stop("`assoc` must be a <wireframe_assoc> object.", call. = FALSE)
+    }
+    validate_assoc(assoc, dict = dict, error = TRUE)
+    tbls_check <- unique(dict$table)
+    if (length(tbls_check) != 1L) {
+      stop("`assoc` is currently supported for single-table dictionaries only.", call. = FALSE)
+    }
+    if (!tbls_check[1L] %in% names(assoc$tables)) {
+      stop(sprintf("Association object has no entry for table '%s'.", tbls_check[1L]), call. = FALSE)
+    }
+    assoc_tbl <- assoc$tables[[tbls_check[1L]]]
   }
   n <- as.integer(n)
   if (is.na(n) || n < 1L) stop("`n` must be a positive integer.", call. = FALSE)
@@ -71,6 +89,36 @@ gen_data <- function(dict,
   }
 
   tbls <- unique(dict$table)
+  assoc_marginals <- if (!is.null(assoc_tbl)) assoc_tbl$marginals else NULL
+  assoc_vals <- NULL
+  assoc_names <- character()
+  assoc_R <- NULL
+  assoc_z <- NULL
+  if (!is.null(assoc_tbl)) {
+    marg <- assoc_tbl$marginals
+    assoc_vals <- list()
+    if (is.data.frame(marg) && nrow(marg) > 0L) {
+      R <- assoc_correlation_matrix(assoc_tbl)
+      p <- nrow(marg)
+      assoc_names <- as.character(marg$name)
+      assoc_R <- R
+      eig <- eigen(R, symmetric = TRUE)
+      L <- eig$vectors %*% diag(sqrt(pmax(eig$values, 0)), nrow = p, ncol = p)
+      z <- matrix(stats::rnorm(n * p), nrow = n, ncol = p) %*% t(L)
+      assoc_z <- z
+      sub_one <- dict[dict$table == tbls[1L], , drop = FALSE]
+      for (j in seq_len(p)) {
+        nm <- marg$name[j]
+        row <- sub_one[match(nm, sub_one$name), , drop = FALSE]
+        if (isTRUE(row$unique[1L])) next
+        assoc_vals[[nm]] <- assoc_draw_values(
+          nm, marg[j, , drop = FALSE], row, n, z[, j],
+          lang = lang, labelled = labelled
+        )
+      }
+    }
+  }
+
   rels <- dict_meta(dict)$relationships
   if (!is.data.frame(rels)) {
     rels <- tibble::tibble(
@@ -128,13 +176,24 @@ gen_data <- function(dict,
       row <- sub_dict[row_idx, , drop = FALSE]
       req <- isTRUE(row$required[1L])
       uniq <- isTRUE(row$unique[1L])
-      miss_p <- if (req || uniq) 0 else missing_rate
+      miss_p <- if (req || uniq) {
+        0
+      } else if (!is.null(assoc_marginals) && cn %in% assoc_marginals$name) {
+        assoc_marginals$missing_rate[match(cn, assoc_marginals$name)]
+      } else {
+        missing_rate
+      }
 
       id_offset <- 0L
-      drawn <- draw_column(row, n = n, lang = lang, labelled = labelled, return_both = TRUE, id_offset = id_offset)
-      id_offset <- id_offset + n
-      vals <- drawn$display
-      eval_vals <- drawn$codes
+      if (!is.null(assoc_vals) && cn %in% names(assoc_vals)) {
+        vals <- assoc_vals[[cn]]$display
+        eval_vals <- assoc_vals[[cn]]$codes
+      } else {
+        drawn <- draw_column(row, n = n, lang = lang, labelled = labelled, return_both = TRUE, id_offset = id_offset)
+        id_offset <- id_offset + n
+        vals <- drawn$display
+        eval_vals <- drawn$codes
+      }
 
       # Apply baseline missingness
       if (miss_p > 0 && n > 0L) {
@@ -179,11 +238,26 @@ gen_data <- function(dict,
             bad <- which(!is.na(eval_df[[cn]]) & !is.na(ok) & !ok)
             if (length(bad) == 0L) break
             used_vals <- if (uniq) stats::na.omit(eval_df[[cn]][-bad]) else NULL
-            redrawn <- draw_column(
-              row, n = length(bad), lang = lang, labelled = labelled,
-              return_both = TRUE, id_offset = id_offset, total_n = n,
-              used = used_vals
-            )
+            if (!is.null(assoc_vals) && cn %in% names(assoc_vals)) {
+              marg_row <- assoc_marginals[match(cn, assoc_marginals$name), , drop = FALSE]
+              j_assoc <- match(cn, assoc_names)
+              new_z <- if (!is.na(j_assoc) && !is.null(assoc_z) && !is.null(assoc_R)) {
+                assoc_conditional_draw(assoc_z, assoc_R, j_assoc, bad)
+              } else {
+                stats::rnorm(length(bad))
+              }
+              if (!is.na(j_assoc) && !is.null(assoc_z)) assoc_z[bad, j_assoc] <- new_z
+              redrawn <- assoc_draw_values(
+                cn, marg_row, row, length(bad), new_z,
+                lang = lang, labelled = labelled
+              )
+            } else {
+              redrawn <- draw_column(
+                row, n = length(bad), lang = lang, labelled = labelled,
+                return_both = TRUE, id_offset = id_offset, total_n = n,
+                used = used_vals
+              )
+            }
             id_offset <- id_offset + length(bad)
             df[[cn]][bad] <- redrawn$display
             eval_df[[cn]][bad] <- redrawn$codes

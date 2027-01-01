@@ -1,0 +1,63 @@
+schema_version: "0.1"
+meta:
+  generator: wireframe
+  generator_version: "0.0.0.9000"
+  source_format: data.frame
+tables:
+  main:
+    marginals:
+      - name: age
+        type: integer
+        missing_rate: 0
+        quantiles:
+          probs: [0, 0.05, 0.25, 0.5, 0.75, 0.95, 1]
+          values: [1, 5, 18, 30, 45, 65, 90]
+      - name: sex
+        type: select_one
+        missing_rate: 0
+        categories:
+          - code: f
+            probability: 0.52
+          - code: m
+            probability: 0.48
+      - name: exposure
+        type: boolean
+        missing_rate: 0
+        categories:
+          - {code: "false", probability: 0.45}
+          - {code: "true", probability: 0.55}
+      - name: hospitalised
+        type: boolean
+        missing_rate: 0
+        categories:
+          - {code: "false", probability: 0.6}
+          - {code: "true", probability: 0.4}
+      - name: onset
+        type: date
+        missing_rate: 0.02
+        quantiles:
+          probs: [0, 0.5, 1]
+          values: ["2025-01-01", "2025-06-15", "2025-12-31"]
+    associations:
+      - from: age
+        to: exposure
+        latent_correlation: 0.25
+        measure: correlation_ratio
+        estimate: 0.31
+      - from: age
+        to: hospitalised
+        latent_correlation: 0.35
+        measure: correlation_ratio
+        estimate: 0.45
+      - from: exposure
+        to: hospitalised
+        latent_correlation: 0.3
+        measure: odds_ratio
+        estimate: 2.1
+privacy:
+  sanitised: true
+  audit:
+    - table: main
+      name: phone
+      action: sanitised_assoc
+      detail: "Removed marginal; removed 4 association(s)"

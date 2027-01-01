@@ -1,5 +1,4 @@
 # Adapter for tidyverse/data-dict (data-dict.yaml v0.1.0)
-# Requires suggested package: yaml
 
 datadict_type_from_yaml <- function(tp) {
   if (is.null(tp) || length(tp) != 1L || is.na(tp) || !nzchar(trimws(as.character(tp)))) {
@@ -132,7 +131,6 @@ datadict_bool_handler <- function(x) {
 }
 
 read_dict_datadict_yaml <- function(path, clean = FALSE) {
-  require_pkg("yaml", "to read data-dict.yaml files")
   doc <- yaml::read_yaml(
     path,
     eval.expr = FALSE,
@@ -550,7 +548,6 @@ build_datadict_column <- function(dict, i, langs, rels, emit_col_fk = TRUE) {
 }
 
 write_dict_datadict_yaml <- function(dict, path) {
-  require_pkg("yaml", "to write data-dict.yaml files")
   meta <- dict_meta(dict)
   langs <- detect_dict_langs(dict)
   rels <- meta$relationships

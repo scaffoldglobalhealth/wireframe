@@ -105,9 +105,9 @@ test_that("gen_data handles multi-table foreign keys and full ODK round-trip", {
   expect_true(all(is.na(sim_rt$pregnant[sim_rt$sex != "female"])))
 })
 
-test_that("gen_data rejects Phase 4 assoc parameter clearly", {
+test_that("gen_data rejects invalid assoc parameter clearly", {
   d <- new_wireframe_dict(tibble::tibble(name = "x", type = "text"))
-  expect_error(gen_data(d, assoc = list()), "Phase 4")
+  expect_error(gen_data(d, assoc = list()), "wireframe_assoc")
 })
 
 test_that("gen_data handles one-sided bounds, min==max, huge int, n=1 numeric FK, and is_missing", {

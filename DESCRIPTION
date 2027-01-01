@@ -15,7 +15,9 @@ Description: Lightweight, format-neutral data dictionaries for epidemiology
     user-guided sanitisation of identifiable information and suggestions for
     bounds, skip logic, and constraints, and generates synthetic datasets that
     respect variable types, allowed values, ranges, skip logic, and validation
-    rules.
+    rules. Companion association files extracted from data can calibrate
+    single-table synthetic data while keeping the dictionary and association
+    specification separate.
 License: MIT + file LICENSE
 URL: https://github.com/scaffoldglobalhealth/wireframe
 BugReports: https://github.com/scaffoldglobalhealth/wireframe/issues
@@ -26,7 +28,8 @@ Imports:
     stats,
     tibble,
     tools,
-    utils
+    utils,
+    yaml (>= 2.1.19)
 Suggests:
     haven,
     jsonlite,
@@ -35,8 +38,7 @@ Suggests:
     readxl,
     testthat (>= 3.0.0),
     writexl,
-    xml2,
-    yaml
+    xml2
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

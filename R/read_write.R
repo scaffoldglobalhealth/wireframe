@@ -26,7 +26,7 @@ validate_dict_format <- function(format) {
 #' - `"odk"`: ODK XLSForm (`.xlsx`)
 #' - `"tabular"`: flat CSV or two-sheet XLSX with `variables` and `choices`
 #'   sheets (or a data frame / named list when reading)
-#' - `"datadict_yaml"`: `data-dict.yaml` (requires `{yaml}`)
+#' - `"datadict_yaml"`: `data-dict.yaml`
 #' - `"redcap"`: 18-column REDCap CSV or XLSX data dictionary
 #' - `"dhis2"`: DHIS2 metadata JSON or `OptionCodes` XLSX
 #' - `"godata"`: WHO Go.Data outbreak template JSON

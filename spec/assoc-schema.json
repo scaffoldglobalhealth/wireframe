@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scaffoldglobalhealth/wireframe/spec/assoc-schema.json",
+  "title": "wireframe Association Schema",
+  "type": "object",
+  "required": ["schema_version", "tables", "privacy"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "meta": { "type": "object", "additionalProperties": true },
+    "tables": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/table" }
+    },
+    "privacy": { "$ref": "#/$defs/privacy" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "table": {
+      "type": "object",
+      "required": ["marginals", "associations"],
+      "properties": {
+        "marginals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/marginal" }
+        },
+        "associations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/association" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "marginal": {
+      "type": "object",
+      "required": ["name", "type", "missing_rate"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["integer", "decimal", "date", "datetime", "boolean", "select_one"]
+        },
+        "missing_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/category" }
+        },
+        "quantiles": { "$ref": "#/$defs/quantiles" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "enum": ["boolean", "select_one"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["categories"],
+            "not": { "required": ["quantiles"] }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["integer", "decimal", "date", "datetime"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["quantiles"],
+            "not": { "required": ["categories"] }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "category": {
+      "type": "object",
+      "required": ["code", "probability"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "probability": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "quantiles": {
+      "type": "object",
+      "required": ["probs", "values"],
+      "properties": {
+        "probs": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "values": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": ["number", "string"] }
+        }
+      },
+      "additionalProperties": false
+    },
+    "association": {
+      "type": "object",
+      "required": ["from", "to", "latent_correlation"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "latent_correlation": { "type": "number", "minimum": -1, "maximum": 1 },
+        "measure": {
+          "type": "string",
+          "enum": ["odds_ratio", "spearman", "cramers_v", "correlation_ratio"]
+        },
+        "estimate": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["sanitised", "audit"],
+      "properties": {
+        "sanitised": { "type": "boolean" },
+        "audit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["table", "name", "action", "detail"],
+            "properties": {
+              "table": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "action": { "type": "string", "minLength": 1 },
+              "detail": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

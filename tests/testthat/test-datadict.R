@@ -1,5 +1,4 @@
 test_that("data-dict.yaml single-table round-trip preserves schema and metadata", {
-  skip_if_not_installed("yaml")
   tmp_in <- tempfile(fileext = ".yaml")
   tmp_out <- tempfile(fileext = ".yaml")
   on.exit(unlink(c(tmp_in, tmp_out)), add = TRUE)
@@ -98,7 +97,6 @@ test_that("data-dict.yaml single-table round-trip preserves schema and metadata"
 })
 
 test_that("data-dict.yaml multi-table round-trip preserves foreign keys", {
-  skip_if_not_installed("yaml")
   tmp <- tempfile(fileext = ".yml")
   tmp2 <- tempfile(fileext = ".yml")
   on.exit(unlink(c(tmp, tmp2)), add = TRUE)
@@ -148,7 +146,6 @@ test_that("data-dict.yaml multi-table round-trip preserves foreign keys", {
 })
 
 test_that("data-dict.yaml regression fixes: YAML 1.1 codes, multi-assert parens, clean FKs, filter sync, examples PII", {
-  skip_if_not_installed("yaml")
   tmp <- tempfile(fileext = ".yaml")
   tmp_out <- tempfile(fileext = ".yaml")
   on.exit(unlink(c(tmp, tmp_out)), add = TRUE)
