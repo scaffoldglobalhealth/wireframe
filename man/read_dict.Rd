@@ -38,7 +38,7 @@ Supported formats:
 \item \code{"odk"}: ODK XLSForm (\code{.xlsx})
 \item \code{"tabular"}: flat CSV or two-sheet XLSX with \code{variables} and \code{choices}
 sheets (or a data frame / named list when reading)
-\item \code{"datadict_yaml"}: \code{data-dict.yaml} (requires \code{{yaml}})
+\item \code{"datadict_yaml"}: \code{data-dict.yaml}
 \item \code{"redcap"}: 18-column REDCap CSV or XLSX data dictionary
 \item \code{"dhis2"}: DHIS2 metadata JSON or \code{OptionCodes} XLSX
 \item \code{"godata"}: WHO Go.Data outbreak template JSON

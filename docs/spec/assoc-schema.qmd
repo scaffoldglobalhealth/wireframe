@@ -1,0 +1,6 @@
+---
+title: "Association Schema (v0.1)"
+subtitle: "Companion generation and association file"
+---
+
+{{< include _assoc-schema.md >}}

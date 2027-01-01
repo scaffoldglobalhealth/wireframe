@@ -139,7 +139,6 @@ test_that("real DHIS2 MSF Cholera XLSX and Pregnancy JSON round-trip and simulat
 })
 
 test_that("real tidyverse data-dict.yaml (Alaska otters) round-trips with FK integrity", {
-  skip_if_not_installed("yaml")
 
   p_ot <- test_path("testdata", "tidyverse-otters-datadict.yaml")
   expect_true(file.exists(p_ot))

@@ -78,5 +78,13 @@ sync_spec(
   replacements = list("](expr-dsl.md)" = "](expr-dsl.qmd)")
 )
 sync_spec("expr-dsl.md", "_expr-dsl.md")
+sync_spec(
+  "assoc-schema.md",
+  "_assoc-schema.md",
+  replacements = list(
+    "](canonical-schema.md)" = "](canonical-schema.qmd)",
+    "](expr-dsl.md)" = "](expr-dsl.qmd)"
+  )
+)
 
 message("Done.")

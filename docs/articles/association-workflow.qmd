@@ -1,0 +1,101 @@
+---
+title: "Dictionary and Association Workflow"
+execute:
+  warning: false
+  message: false
+---
+
+This walkthrough covers sharing a compact, privacy-reviewed statistical
+description of a dataset without sharing raw rows. The data owner creates a
+dictionary with `gen_dict()` and a companion association file with
+`gen_assoc()`, reviews privacy candidates, writes the association file, and a
+recipient uses `gen_data(dict, assoc = ...)` to generate calibrated synthetic
+data.
+
+```{r}
+library(wireframe)
+library(dplyr)
+library(tibble)
+```
+
+## 1. Example linelist
+
+The example includes a free-text-like identifier, a date, categorical and
+boolean variables, and a phone contact field that can be reviewed before
+sharing:
+
+```{r}
+set.seed(42)
+linelist <- tibble(
+  case_id = sprintf("CASE-%03d", 1:80),
+  age_years = sample(0:85, 80, replace = TRUE),
+  sex = sample(c("female", "male"), 80, replace = TRUE, prob = c(0.52, 0.48)),
+  onset_date = as.Date("2025-01-01") + sample(0:90, 80, replace = TRUE),
+  outcome = sample(c("recovered", "hospitalised", "died"), 80, replace = TRUE,
+                   prob = c(0.7, 0.2, 0.1)),
+  exposed = sample(c(TRUE, FALSE), 80, replace = TRUE, prob = c(0.35, 0.65)),
+  phone = sample(c("yes", "no"), 80, replace = TRUE, prob = c(0.3, 0.7))
+)
+dict <- gen_dict(linelist, id_cols = "case_id")
+```
+
+## 2. Extract the association file
+
+`gen_assoc()` extracts marginals and pairwise latent associations for
+supported variable types (`integer`, `decimal`, `date`, `datetime`,
+`boolean`, `select_one`). `text`, `select_multiple`, `geopoint`, and
+`unique = TRUE` variables are omitted. Phase 4a supports one table per
+association file.
+
+```{r}
+assoc <- gen_assoc(linelist, dict)
+assoc$tables$main$marginals |>
+  select(name, type, missing_rate)
+assoc$tables$main$associations |>
+  select(from, to, latent_correlation, measure, estimate) |>
+  head()
+```
+
+## 3. Review privacy candidates
+
+No cell-count thresholds, coarsening, or silent suppression are applied
+automatically. `suggest_assoc_sanitisation()` reuses the dictionary's
+identifier heuristics and returns a review table; `apply_assoc_sanitisation()`
+removes selected variables' marginals and all associations involving them.
+
+```{r}
+suggestions <- suggest_assoc_sanitisation(assoc, dict)
+suggestions
+
+chosen <- suggestions[suggestions$name == "phone", , drop = FALSE]
+assoc <- apply_assoc_sanitisation(assoc, chosen)
+assoc$privacy$audit
+```
+
+## 4. Write, read, and generate calibrated data
+
+Write the association YAML and pass it to `gen_data()`. The schema is
+documented in the [association schema specification](../spec/assoc-schema.qmd),
+and files can also be hand-edited against it.
+
+```{r}
+assoc_path <- tempfile(fileext = ".yaml")
+write_assoc(assoc, assoc_path)
+assoc_back <- read_assoc(assoc_path)
+
+sim_assoc <- gen_data(dict, n = 80, seed = 42, assoc = assoc_back)
+glimpse(sim_assoc)
+```
+
+`gen_data()` still respects the dictionary's types, bounds, `required` and
+`unique` flags, `relevant` skip logic, and `constraint` rules while
+calibrating marginals and associations to the companion file.
+
+## 5. Current scope and later phases
+
+Phase 4a association files are single-table and cover the marginal types
+listed above. Later phases, tracked in the wireframe roadmap, will extend this
+to derived/linked tables (for example reconciled aggregate counts and lab
+tables), survey design clusters/weights, spatial data, survival/cohort data,
+network analysis, richer messiness profiles, optional `simulist` integration,
+and cross-language conformance fixtures.

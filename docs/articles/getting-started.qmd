@@ -132,3 +132,7 @@ sim_fr <- matchmaker::match_df(
 # Apply haven/labelled-compatible variable and value labels
 sim_lbl <- apply_labels(sim, odk_dict, lang = "en")
 ```
+
+Companion association files and calibrated generation are covered in the
+separate [Dictionary and Association Workflow](association-workflow.qmd)
+walkthrough.

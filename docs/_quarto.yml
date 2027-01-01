@@ -26,6 +26,8 @@ website:
         href: index.qmd
       - text: "Get Started"
         href: articles/getting-started.qmd
+      - text: "Association Workflow"
+        href: articles/association-workflow.qmd
       - text: "Reference"
         href: reference/index.qmd
       - text: "Specifications"
@@ -34,6 +36,8 @@ website:
             href: spec/canonical-schema.qmd
           - text: "Expression Syntax"
             href: spec/expr-dsl.qmd
+          - text: "Association Schema"
+            href: spec/assoc-schema.qmd
       - icon: github
         href: https://github.com/scaffoldglobalhealth/wireframe
         aria-label: GitHub
@@ -78,3 +82,8 @@ pkgsite:
         - section: "Generate data"
           contents:
             - gen_data.qmd
+            - gen_assoc.qmd
+            - suggest_assoc_sanitisation.qmd
+            - apply_assoc_sanitisation.qmd
+            - read_assoc.qmd
+            - write_assoc.qmd

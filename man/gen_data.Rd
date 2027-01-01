@@ -19,7 +19,9 @@ gen_data(
 
 \item{n}{Integer; number of rows to generate for each table. Default \code{300L}.}
 
-\item{assoc}{Reserved for future use; must be \code{NULL}.}
+\item{assoc}{Optional \code{<wireframe_assoc>} object (see \code{\link[=gen_assoc]{gen_assoc()}} and
+\code{\link[=read_assoc]{read_assoc()}}). When supplied, calibrated marginals and associations are
+used for a single-table dictionary while dictionary rules still apply.}
 
 \item{seed}{Optional integer random seed. The random number generator state
 is restored when the function finishes.}
@@ -29,7 +31,9 @@ supplied and \code{labelled = FALSE}, categorical columns use the
 \code{option_label_<lang>} text instead of the raw \code{option_code} values.}
 
 \item{missing_rate}{Numeric between 0 and 1; baseline share of missing
-values for columns that are not required or unique. Default \code{0.05}.}
+values for columns that are not required or unique. Default \code{0.05}. When
+\code{assoc} supplies a marginal for a column, its \code{missing_rate} is used
+instead for that column.}
 
 \item{labelled}{Logical; if \code{TRUE}, return raw codes and add variable and
 value labels with \code{\link[=apply_labels]{apply_labels()}}. Default \code{FALSE}.}
@@ -43,5 +47,7 @@ Creates synthetic data for one or more tables from a dictionary. Values
 follow each variable's type, allowed options (excluding options marked
 \code{is_missing}), \code{min}/\code{max} bounds, \code{required} and \code{unique} flags, \code{relevant}
 skip logic, \code{constraint} rules, missingness, and links between tables
-(\code{meta$relationships}).
+(\code{meta$relationships}). When a \code{<wireframe_assoc>} is supplied, its
+calibrated marginals and associations are used for a single-table
+dictionary while dictionary rules still apply.
 }

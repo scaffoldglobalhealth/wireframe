@@ -63,7 +63,7 @@ page-layout: full
   <div class="wf-card">
     <i class="bi bi-shuffle wf-card-icon" aria-hidden="true"></i>
     <h3>Synthetic Data</h3>
-    <p>Generate single- and multi-table synthetic datasets with <code>gen_data()</code> that follow types, ranges, skip logic, and constraints.</p>
+    <p>Generate single- and multi-table synthetic datasets with <code>gen_data()</code> that follow types, ranges, skip logic, and constraints. Extract shareable companion association files with <code>gen_assoc()</code> and generate calibrated data without sharing raw rows.</p>
   </div>
   <div class="wf-card">
     <i class="bi bi-braces wf-card-icon" aria-hidden="true"></i>
